@@ -138,6 +138,7 @@
         </activity>
         <activity
             android:name=".settings.BackupActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:exported="false" />
         <activity android:name=".settings.KeyMapperActivity" android:exported="false" />
         <activity android:name=".config.KeyCodesActivity" android:exported="false" />
