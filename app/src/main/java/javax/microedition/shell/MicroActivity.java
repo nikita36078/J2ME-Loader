@@ -789,6 +789,15 @@ public class MicroActivity extends AppCompatActivity {
 	}
 
 	@Override
+	public void onPanelClosed(int featureId, Menu menu) {
+		if (menu == null) {
+			// Some HyperOS devices send null menu when closing the options menu
+			return;
+		}
+		super.onPanelClosed(featureId, menu);
+	}
+
+	@Override
 	public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
 		super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 		if (requestCode == 1) {
