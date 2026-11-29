@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.Locale;
 
 import javax.microedition.io.Connector;
 import javax.microedition.media.control.RecordControl;
@@ -36,12 +37,14 @@ public class RecordPlayer extends BasePlayer implements RecordControl {
 	private static final int RECORD_STARTED = 2;
 	private static final int RECORD_STOPPED = 3;
 
+	private final String locator;
 	private MediaRecorder recorder;
 	private OutputStream stream;
 	private File outputFile;
 	private int state;
 
-	public RecordPlayer() {
+	public RecordPlayer(String locator) {
+		this.locator = locator;
 		recorder = new MediaRecorder();
 		state = RECORD_CLOSED;
 		addControl(RecordControl.class.getName(), this);
@@ -73,16 +76,38 @@ public class RecordPlayer extends BasePlayer implements RecordControl {
 
 	private void prepare() {
 		try {
+			boolean rawAmr = "amr".equals(getEncoding(locator));
 			recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-			recorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
-			recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_WB);
-			outputFile = File.createTempFile("record", ".3gpp", ContextHolder.getCacheDir());
+			if (rawAmr) {
+				recorder.setOutputFormat(MediaRecorder.OutputFormat.AMR_NB);
+				recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
+				outputFile = File.createTempFile("record", ".amr", ContextHolder.getCacheDir());
+			} else {
+				recorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP);
+				recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_WB);
+				outputFile = File.createTempFile("record", ".3gpp", ContextHolder.getCacheDir());
+			}
 			recorder.setOutputFile(outputFile.getAbsolutePath());
 			recorder.prepare();
 			state = RECORD_PREPARED;
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+	}
+
+	private String getEncoding(String locator) {
+		int queryIndex = locator.indexOf('?');
+		if (queryIndex < 0) {
+			return null;
+		}
+		String[] params = locator.substring(queryIndex + 1).split("&");
+		for (String param : params) {
+			int equalsIndex = param.indexOf('=');
+			if (equalsIndex > 0 && "encoding".equals(param.substring(0, equalsIndex))) {
+				return param.substring(equalsIndex + 1).toLowerCase(Locale.ROOT);
+			}
+		}
+		return null;
 	}
 
 	@Override
