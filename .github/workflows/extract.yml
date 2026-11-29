@@ -1,0 +1,19 @@
+name: Extract zip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q J2ME-Loader-1.9.0-Perfect.zip
+          rm -rf app dexlib gradle metadata screenshots
+          rsync -a --exclude .github J2ME-Loader-1.9.0/ ./
+          rm -rf J2ME-Loader-1.9.0 J2ME-Loader-1.9.0-Perfect.zip
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Extract J2ME Loader 1.9.0 Perfect"
+          git push
