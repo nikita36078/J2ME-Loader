@@ -58,7 +58,8 @@ public class Clip {
 			if (data != null) {
 				player = Manager.createPlayer(new ByteArrayInputStream(data), contentType);
 			} else {
-				player = Manager.createPlayer(str);
+				// resource:file or resource:/directory/file
+				player = Manager.createPlayer(str.replace("resource:", "resource://"));
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
