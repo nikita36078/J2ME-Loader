@@ -113,7 +113,6 @@ public class MicroActivity extends AppCompatActivity {
 	private MicroLoader microLoader;
 	private String appName;
 	private InputMethodManager inputMethodManager;
-	private boolean imeVisible;
 	private int statusBarInset;
 	private int toolbarHeight;
 	private int menuKey;
@@ -337,7 +336,7 @@ public class MicroActivity extends AppCompatActivity {
 		);
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.midletFrame, (v, windowInsets) -> {
-			int typeMask = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime();
+			int typeMask = WindowInsetsCompat.Type.systemBars();
 			if (!cutoutsEnabled) {
 				typeMask |= WindowInsetsCompat.Type.displayCutout();
 			}
@@ -352,26 +351,6 @@ public class MicroActivity extends AppCompatActivity {
 			updateOverlayLocation();
 			return WindowInsetsCompat.CONSUMED;
 		});
-
-		// On API < 30 the IME insets are not dispatched
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-			getWindow().getDecorView().getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-				WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(binding.midletFrame);
-				boolean visible = rootInsets != null
-						&& rootInsets.isVisible(WindowInsetsCompat.Type.ime());
-				if (visible == imeVisible) {
-					return;
-				}
-				imeVisible = visible;
-				if (current instanceof Canvas) {
-					if (visible) {
-						showSystemUI();
-					} else {
-						hideSystemUI();
-					}
-				} else { ViewCompat.requestApplyInsets(binding.midletFrame); }
-			});
-		}
 	}
 
 	private void updateOverlayLocation() {
