@@ -42,6 +42,7 @@ public class CanvasEvent extends Event {
 	private int eventType;
 
 	private int keyCode;
+	private long t0;
 
 	private int pointer;
 	private float x, y;
@@ -56,6 +57,7 @@ public class CanvasEvent extends Event {
 	public static Event getInstance(Canvas canvas, int eventType, int keyCode) {
 		CanvasEvent instance = obtain(canvas, eventType);
 		instance.keyCode = keyCode;
+		instance.t0 = android.os.SystemClock.uptimeMillis();
 		return instance;
 	}
 
@@ -81,6 +83,7 @@ public class CanvasEvent extends Event {
 		}
 		instance.canvas = canvas;
 		instance.eventType = eventType;
+		instance.t0 = 0;
 		return instance;
 	}
 
@@ -88,6 +91,7 @@ public class CanvasEvent extends Event {
 	public void process() {
 		switch (eventType) {
 			case KEY_PRESSED:
+				if (t0 > 0) javax.microedition.util.GameFx.recordQueue(android.os.SystemClock.uptimeMillis() - t0);
 				try {
 					canvas.doKeyPressed(keyCode);
 				} catch (Exception e) {
@@ -113,7 +117,7 @@ public class CanvasEvent extends Event {
 
 			case POINTER_PRESSED:
 				try {
-					canvas.pointerPressed(pointer, x, y);
+					canvas.pointerPressed(pointer, x, Math.max(0f, y - javax.microedition.util.GameFx.ptrDy));
 				} catch (Exception e) {
 					Log.e(TAG, "pointerPressed: ", e);
 				}
@@ -121,7 +125,7 @@ public class CanvasEvent extends Event {
 
 			case POINTER_DRAGGED:
 				try {
-					canvas.pointerDragged(pointer, x, y);
+					canvas.pointerDragged(pointer, x, Math.max(0f, y - javax.microedition.util.GameFx.ptrDy));
 				} catch (Exception e) {
 					Log.e(TAG, "pointerDragged: ", e);
 				}
@@ -129,7 +133,7 @@ public class CanvasEvent extends Event {
 
 			case POINTER_RELEASED:
 				try {
-					canvas.pointerReleased(pointer, x, y);
+					canvas.pointerReleased(pointer, x, Math.max(0f, y - javax.microedition.util.GameFx.ptrDy));
 				} catch (Exception e) {
 					Log.e(TAG, "pointerReleased: ", e);
 				}

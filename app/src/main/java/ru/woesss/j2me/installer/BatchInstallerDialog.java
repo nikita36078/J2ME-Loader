@@ -121,14 +121,14 @@ public class BatchInstallerDialog extends DialogFragment {
 
 	@Override
 	public void onDestroy() {
-		// Avoid crash when the dialog is dismissed while the dexer is running
-		//compositeDisposable.dispose();
+		compositeDisposable.dispose();
 		super.onDestroy();
 	}
 
 	@Override
 	public void onStart() {
 		super.onStart();
+		ru.playsoftware.j2meloader.util.ScreenBounds.contain(getDialog());
 		if (started) {
 			return;
 		}
@@ -292,12 +292,12 @@ public class BatchInstallerDialog extends DialogFragment {
 
 	private void onError(Throwable e) {
 		e.printStackTrace();
-		installer.deleteTemp();
-		installer.clearCache();
 		if (!isAdded()) {
 			return;
 		}
 		addFailedName();
+		installer.deleteTemp();
+		installer.clearCache();
 		nextFile();
 	}
 

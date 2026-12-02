@@ -94,7 +94,6 @@
                 style="@style/ImageButtonStyle"
                 android:layout_width="@dimen/height_config_row"
                 android:layout_height="0dp"
-                android:contentDescription="@string/add"
                 android:gravity="center"
                 app:srcCompat="@drawable/ic_add_preset"
                 app:layout_constraintBottom_toBottomOf="@+id/screen_height"
@@ -587,6 +586,7 @@
                 android:layout_width="0dp"
                 android:layout_height="@dimen/height_config_row"
                 android:layout_marginStart="5dp"
+                android:layout_marginLeft="5dp"
                 android:gravity="center_vertical"
                 android:text="@string/PREF_LAYOUT"
                 android:textAppearance="?android:attr/textAppearanceSmall"
@@ -602,27 +602,15 @@
                 android:id="@+id/buttons_layout_selector"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/height_config_row"
+                android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:entries="@array/PREF_LAYOUT_ENTRIES"
                 android:gravity="end"
                 android:textColor="?attr/textColorSecondary"
                 android:textSize="15sp"
-                app:layout_constraintEnd_toStartOf="@+id/tune_key_codes"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/input_config_barrier"
                 app:layout_constraintTop_toBottomOf="@+id/enable_touch_input_toggle" />
-
-            <ImageButton
-                android:id="@+id/tune_key_codes"
-                style="@style/ImageButtonStyle"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="5dp"
-                android:contentDescription="@string/key_code_settings"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="@+id/buttons_layout_selector"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/buttons_layout_selector"
-                app:srcCompat="@drawable/ic_baseline_tune_24"
-                tools:visibility="visible" />
             <!-- End keyCodes layout -->
 
             <Button
@@ -644,7 +632,7 @@
                 android:layout_marginTop="6dp"
                 android:background="?bg_config_card"
                 android:visibility="gone"
-                app:constraint_referenced_ids="force_opacity_for_offscreen_keys_toggle,enable_haptic_feedback_toggle,keyboard_not_pressed_button_background_color_hex,keyboard_pressed_button_label_color_hex,button_shape_hint,update_keyboard_pressed_button_label_color,update_keyboard_not_pressed_button_label_color,keyboard_outline_color_hex,update_keyboard_not_pressed_button_background_color,change_opacity_seekbar,update_keyboard_pressed_button_background_color,virtual_keyboard_hide_delay,ms_hint,button_shape_selector,opacity_hint,update_keyboard_outline_color,virtual_keyboard_hide_delay_hint,keyboard_not_pressed_button_label_color_hex,keyboard_pressed_button_background_color_hex,edit_keyboard_layout"
+                app:constraint_referenced_ids="force_opacity_for_offscreen_keys_toggle,enable_haptic_feedback_toggle,keyboard_not_pressed_button_background_color_hex,keyboard_pressed_button_label_color_hex,button_shape_hint,update_keyboard_pressed_button_label_color,update_keyboard_not_pressed_button_label_color,keyboard_outline_color_hex,update_keyboard_not_pressed_button_background_color,change_opacity_seekbar,update_keyboard_pressed_button_background_color,virtual_keyboard_hide_delay,ms_hint,button_shape_selector,opacity_hint,update_keyboard_outline_color,virtual_keyboard_hide_delay_hint,keyboard_not_pressed_button_label_color_hex,keyboard_pressed_button_background_color_hex"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -664,23 +652,13 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/show_key_mappings" />
 
-            <Button
-                android:id="@+id/edit_keyboard_layout"
-                android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginHorizontal="9dp"
-                android:layout_marginVertical="4dp"
-                android:text="@string/pref_edit_layout"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/show_virtual_keyboard_toggle" />
-
             <!-- Key shape type -->
             <TextView
                 android:id="@+id/button_shape_hint"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/height_config_row"
                 android:layout_marginStart="5dp"
+                android:layout_marginLeft="5dp"
                 android:gravity="center_vertical"
                 android:text="@string/pref_button_shape_title"
                 android:textAppearance="?android:attr/textAppearanceSmall"
@@ -689,7 +667,7 @@
                 app:layout_constrainedWidth="true"
                 app:layout_constraintEnd_toStartOf="@+id/input_config_barrier"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/edit_keyboard_layout"
+                app:layout_constraintTop_toBottomOf="@+id/show_virtual_keyboard_toggle"
                 app:layout_constraintWidth_min="wrap" />
 
             <Spinner
@@ -697,12 +675,13 @@
                 android:layout_width="0dp"
                 android:layout_height="@dimen/height_config_row"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:entries="@array/pref_button_shape_entries"
                 android:textColor="?attr/textColorSecondary"
                 android:textSize="15sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/input_config_barrier"
-                app:layout_constraintTop_toBottomOf="@+id/edit_keyboard_layout" />
+                app:layout_constraintTop_toBottomOf="@+id/show_virtual_keyboard_toggle" />
             <!-- End key shape type -->
 
             <!-- Keys vibration feedback -->
@@ -724,6 +703,7 @@
                 android:layout_width="0dp"
                 android:layout_height="@dimen/height_config_row"
                 android:layout_marginStart="5dp"
+                android:layout_marginLeft="5dp"
                 android:gravity="center_vertical"
                 android:text="@string/PREF_VK_ALPHA"
                 android:textColor="?attr/textColorSecondary"
@@ -739,6 +719,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:max="255"
                 app:layout_constraintBottom_toBottomOf="@id/opacity_hint"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -764,6 +745,7 @@
                 android:layout_width="0dp"
                 android:layout_height="@dimen/height_config_row"
                 android:layout_marginStart="5dp"
+                android:layout_marginLeft="5dp"
                 android:gravity="center_vertical"
                 android:text="@string/PREF_VK_HIDE_DELAY"
                 android:textColor="?attr/textColorSecondary"
@@ -794,6 +776,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/height_config_row"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:gravity="center_vertical"
                 android:text="@string/PREF_UNIT_MS"
                 android:textColor="?attr/textColorSecondary"
@@ -810,6 +793,7 @@
                 android:layout_height="38dp"
                 android:layout_marginVertical="4dp"
                 android:layout_marginStart="9dp"
+                android:layout_marginLeft="9dp"
                 android:text="@string/PREF_VK_FORE"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="@+id/keyboard_not_pressed_button_label_color_hex"
@@ -824,6 +808,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:gravity="center"
                 android:hint="@string/PREF_COLOR_HINT"
                 android:importantForAutofill="no"
@@ -840,6 +825,7 @@
                 android:layout_height="38dp"
                 android:layout_marginVertical="4dp"
                 android:layout_marginStart="9dp"
+                android:layout_marginLeft="9dp"
                 android:text="@string/PREF_VK_BACK"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toTopOf="@+id/update_keyboard_pressed_button_label_color"
@@ -854,6 +840,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:gravity="center"
                 android:hint="@string/PREF_COLOR_HINT"
                 android:importantForAutofill="no"
@@ -870,6 +857,7 @@
                 android:layout_height="38dp"
                 android:layout_marginVertical="4dp"
                 android:layout_marginStart="9dp"
+                android:layout_marginLeft="9dp"
                 android:text="@string/PREF_VK_SEL_FORE"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toTopOf="@+id/keyboard_pressed_button_background_color_hex"
@@ -884,6 +872,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:gravity="center"
                 android:hint="@string/PREF_COLOR_HINT"
                 android:importantForAutofill="no"
@@ -901,6 +890,7 @@
                 android:layout_height="38dp"
                 android:layout_marginVertical="4dp"
                 android:layout_marginStart="9dp"
+                android:layout_marginLeft="9dp"
                 android:layout_marginTop="1dp"
                 android:text="@string/PREF_VK_SEL_BACK"
                 app:layout_constrainedWidth="true"
@@ -916,6 +906,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:gravity="center"
                 android:hint="@string/PREF_COLOR_HINT"
                 android:importantForAutofill="no"
@@ -933,6 +924,7 @@
                 android:layout_height="38dp"
                 android:layout_marginVertical="4dp"
                 android:layout_marginStart="9dp"
+                android:layout_marginLeft="9dp"
                 android:text="@string/PREF_VK_OUTLINE"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="@+id/keyboard_outline_color_hex"
@@ -947,6 +939,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:gravity="center"
                 android:hint="@string/PREF_COLOR_HINT"
                 android:importantForAutofill="no"
@@ -1022,52 +1015,6 @@
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout><!-- Audio -->
 
-        <!-- Other -->
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/other_config_root"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:background="?attr/bg_config_card"
-            android:paddingTop="10dp"
-            app:elevation="2dp">
-
-            <TextView
-                android:id="@+id/config_other_title"
-                style="@style/ConfigTitleTextStyle"
-                android:layout_marginHorizontal="5dp"
-                android:text="@string/pref_other_options_title"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/disable_pause_toggle"
-                style="@style/SwitchStyle"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/height_config_row"
-                android:layout_marginHorizontal="5dp"
-                android:text="@string/pref_disable_pause"
-                app:layout_constrainedWidth="true"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/config_other_title"
-                app:layout_constraintWidth_min="wrap" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/force_disable_lighting_toggle"
-                style="@style/SwitchStyle"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/height_config_row"
-                android:layout_marginHorizontal="5dp"
-                android:checked="false"
-                android:text="@string/PREF_FORCE_DISABLE_3D_LIGHTING"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/disable_pause_toggle" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
         <!-- System Properties -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/system_properties_config_root"
@@ -1110,6 +1057,51 @@
                 tools:ignore="UnusedAttribute" />
 
         </androidx.constraintlayout.widget.ConstraintLayout><!-- System Properties -->
+
+        <!-- Other -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/other_config_root"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="5dp"
+            android:background="?attr/bg_config_card"
+            android:paddingTop="10dp"
+            app:elevation="2dp">
+
+            <TextView
+                android:id="@+id/config_other_title"
+                style="@style/ConfigTitleTextStyle"
+                android:layout_marginHorizontal="5dp"
+                android:text="@string/pref_other_options_title"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/disable_pause_toggle"
+                style="@style/SwitchStyle"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/height_config_row"
+                android:layout_marginHorizontal="5dp"
+                android:text="@string/pref_disable_pause"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/config_other_title"
+                app:layout_constraintWidth_min="wrap" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/force_disable_lighting_toggle"
+                style="@style/SwitchStyle"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/height_config_row"
+                android:checked="false"
+                android:text="@string/PREF_FORCE_DISABLE_3D_LIGHTING"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/disable_pause_toggle" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 
 </ScrollView>

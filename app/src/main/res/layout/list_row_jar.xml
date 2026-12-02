@@ -7,7 +7,10 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:background="?android:selectableItemBackground"
-    android:padding="10dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
     android:focusable="true"
     tools:showIn="@layout/fragment_apps_list">
 
@@ -15,9 +18,10 @@
         android:id="@+id/list_image"
         android:layout_width="36dip"
         android:layout_height="36dip"
-        android:layout_marginEnd="10dp"
-        android:layout_marginRight="10dp"
-        android:scaleType="centerCrop"
+        android:layout_marginEnd="4dp"
+        android:layout_marginRight="4dp"
+        android:background="@android:color/transparent"
+        android:scaleType="fitCenter"
         tools:src="@mipmap/ic_launcher" />
 
     <LinearLayout

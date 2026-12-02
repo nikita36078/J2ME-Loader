@@ -97,9 +97,6 @@ public abstract class Item implements View.OnCreateContextMenuListener {
 	private final SimpleEvent msgSetLabel = new SimpleEvent() {
 		@Override
 		public void process() {
-			if (layout == null) {
-				return;
-			}
 			labelview.setText(label);
 
 			switch (labelmode) {
@@ -163,6 +160,8 @@ public abstract class Item implements View.OnCreateContextMenuListener {
 	public void notifyStateChanged() {
 		if (owner instanceof Form form) {
 			form.notifyItemStateChanged(this);
+		} else {
+			throw new IllegalStateException("Item is not owned by a Form");
 		}
 	}
 

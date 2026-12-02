@@ -45,6 +45,7 @@ public class BasePlayer implements Player, VolumeControl, PanControl {
 	private int level, pan;
 
 	public BasePlayer() {
+		PlayerRegistry.add(this);
 		state = UNREALIZED;
 
 		mute = false;

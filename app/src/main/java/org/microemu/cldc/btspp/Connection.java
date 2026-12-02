@@ -37,7 +37,7 @@ import javax.microedition.io.StreamConnectionNotifier;
 public class Connection implements ConnectionImplementation, StreamConnectionNotifier, ServiceRecordHolder {
 	private static final String TAG = "btspp.Connection";
 	private BluetoothServerSocket serverSocket = null;
-	private BluetoothNameService nameService = null;
+	private BluetoothServerSocket nameServerSocket = null;
 	public BluetoothSocket socket = null;
 	public javax.bluetooth.UUID connUuid = null;
 	private boolean skipAfterWrite = false;
@@ -93,11 +93,10 @@ public class Connection implements ConnectionImplementation, StreamConnectionNot
 			// Android 6.0.1 bug: UUID is reversed
 			// see https://issuetracker.google.com/issues/37075233
 			UUID NameUuid = new UUID(0x1102);
-			BluetoothServerSocket nameServerSocket = adapter.listenUsingInsecureRfcommWithServiceRecord(srvname, NameUuid.uuid);
+			nameServerSocket = adapter.listenUsingInsecureRfcommWithServiceRecord(srvname, NameUuid.uuid);
 
 			// Send service name to client
-			nameService = new BluetoothNameService(nameServerSocket, srvname, false, this);
-			nameService.start();
+			new BluetoothNameService(nameServerSocket, srvname, false, this).start();
 			if (secure) {
 				serverSocket = adapter.listenUsingRfcommWithServiceRecord(srvname, btUuid);
 			} else {
@@ -151,8 +150,8 @@ public class Connection implements ConnectionImplementation, StreamConnectionNot
 		if (serverSocket != null) {
 			serverSocket.close();
 		}
-		if (nameService != null) {
-			nameService.shutdown();
+		if (nameServerSocket != null) {
+			nameServerSocket.close();
 		}
 	}
 }

@@ -5,6 +5,8 @@
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorAccent">@color/accent</item>
+        <item name="android:fontFamily">@font/fira_sans</item>
+        <item name="fontFamily">@font/fira_sans</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:windowBackground">?android:colorBackground</item>
@@ -22,6 +24,12 @@
         <item name="textAppearancePopupMenuHeader">@style/PopupMenuTextAppearanceHeader</item>
         <item name="textAppearanceSmallPopupMenu">@style/PopupMenuTextAppearanceSmall</item>
         <item name="textAppearanceLargePopupMenu">@style/PopupMenuTextAppearanceLarge</item>
+    </style>
+
+    <style name="AppTheme.Game" parent="AppTheme.NoActionBar">
+        <item name="android:windowBackground">@color/game_window_bg</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">false</item>
     </style>
 
     <style name="Widget.AppTheme.OverflowMenu" parent="Widget.AppCompat.Light.PopupMenu.Overflow">

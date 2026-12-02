@@ -24,6 +24,11 @@
         android:orderInCategory="2">
     </item>
     <item
+        android:id="@+id/action_manage_apps"
+        android:title="@string/manage_apps"
+        app:showAsAction="never"
+        android:orderInCategory="3" />
+    <item
         android:id="@+id/action_about"
         android:title="@string/about"
         app:showAsAction="never"
@@ -35,6 +40,7 @@
         android:orderInCategory="4" />
     <item
         android:id="@+id/action_profiles"
+        android:visible="false"
         android:title="@string/profiles"
         app:showAsAction="never"
         android:orderInCategory="5" />

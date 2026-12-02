@@ -118,6 +118,10 @@ abstract class Program {
 
 	protected abstract void getLocations();
 
+	static void invalidate() {
+		isCreated = false;
+	}
+
 	static void release() {
 		if (!isCreated) return;
 		tex.delete();

@@ -40,20 +40,10 @@ class TextFieldImpl {
 	private int maxSize;
 	private int constraints;
 
-	private boolean userChange = true;
-
 	private final SimpleEvent msgSetText = new SimpleEvent() {
 		@Override
 		public void process() {
-			if (textview == null) {
-				return;
-			}
-			userChange = false;
-			try {
-				textview.setText(text);
-			} finally {
-				userChange = true;
-			}
+			textview.setText(text);
 		}
 	};
 
@@ -185,6 +175,20 @@ class TextFieldImpl {
 	EditText getView(Context context, Item item) {
 		if (textview == null) {
 			textview = new AppCompatEditText(context);
+			// no pop-up keyboard or extract bar: the phone keypad types; tapping the field opens the keyboard
+			textview.setShowSoftInputOnFocus(ru.playsoftware.j2meloader.home.MultiTap.imeAllowed);
+			textview.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+					| android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+			textview.setOnTouchListener((v, ev) -> {
+				if (ev.getAction() == android.view.MotionEvent.ACTION_UP && ru.playsoftware.j2meloader.home.MultiTap.imeAllowed) {
+					v.requestFocus();
+					android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+							v.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+					if (imm != null) imm.showSoftInput(v, 0);
+				}
+				return false;
+			});
+			if (item == null) textview.post(textview::requestFocus);
 
 			setMaxSize(maxSize);
 			setConstraints(constraints);
@@ -202,11 +206,15 @@ class TextFieldImpl {
 				@Override
 				public void afterTextChanged(Editable s) {
 					text = s.toString();
-					if (item != null && userChange) item.notifyStateChanged();
+					if (item != null) item.notifyStateChanged();
 				}
 			});
 
-			if (item == null) {
+			if (item != null) {
+				textview.setOnFocusChangeListener((v, hasFocus) -> {
+					if (!hasFocus) item.notifyStateChanged();
+				});
+			} else {
 				textview.setLayoutParams(new LinearLayout.LayoutParams(
 						LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 				textview.setGravity(Gravity.TOP);

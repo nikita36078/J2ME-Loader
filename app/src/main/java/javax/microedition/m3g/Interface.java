@@ -333,6 +333,13 @@ class Interface {
 	}
 //#endif // RD_JAVA_OMJ
 
+	/** Releases the native interface when a game exits (the process is not killed any more). */
+	static void shutdown() {
+		if (instance != null) {
+			instance.registeredFinalize();
+		}
+	}
+
 	// Native finalization hook, for Symbian only
 	final private void registeredFinalize() {
 		if (Interface.instance != null) {

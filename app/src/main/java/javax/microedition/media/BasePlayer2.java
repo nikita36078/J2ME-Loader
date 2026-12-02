@@ -19,6 +19,10 @@ package javax.microedition.media;
 public class BasePlayer2 implements Player {
 	private TimeBase timeBase;
 
+	public BasePlayer2() {
+		PlayerRegistry.add(this);
+	}
+
 	@Override
 	public void realize() throws MediaException {
 	}

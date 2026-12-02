@@ -42,6 +42,11 @@ public class AppItem {
 		this.version = version;
 	}
 
+	/** Music Player, Gallery and Camera are built in, not installed games. */
+	public boolean isBuiltin() {
+		return path != null && path.startsWith("/__");
+	}
+
 	public int getId() {
 		return id;
 	}
@@ -89,7 +94,16 @@ public class AppItem {
 		this.imagePath = path + imagePath;
 	}
 
+	/** Custom icons picked from game screenshots (set at startup). */
+	public static java.io.File iconDir;
+
 	public String getImagePathExt() {
+		if (iconDir != null && path != null) {
+			java.io.File f = new java.io.File(iconDir, new java.io.File(path).getName() + ".png");
+			if (f.isFile()) {
+				return f.getAbsolutePath();
+			}
+		}
 		if (imagePath == null) {
 			return null;
 		}

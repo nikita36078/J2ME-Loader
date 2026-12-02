@@ -67,6 +67,9 @@ public class Render {
 
 	private Graphics targetGraphics;
 	private final Rect gClip = new Rect();
+	/** Target pixels per game pixel (HD mode); 1 normally. */
+	private int sc = 1;
+	private int surfaceSc = 1;
 	private final Rect clip = new Rect();
 	private boolean backCopied;
 	private final LinkedList<RenderNode> stack = new LinkedList<>();
@@ -132,13 +135,15 @@ public class Render {
 	public synchronized void bind(Graphics graphics) {
 		this.targetGraphics = graphics;
 		Canvas canvas = graphics.getCanvas();
-		int width = canvas.getWidth();
-		int height = canvas.getHeight();
+		sc = Math.max(1, graphics.getScale());
+		// android Canvas reports the bitmap size, which is sc times the game size in HD mode
+		int width = canvas.getWidth() / sc;
+		int height = canvas.getHeight() / sc;
 		if (eglContext == null) {
 			init();
 		}
 		EGL10 egl = (EGL10) EGLContext.getEGL();
-		if (env.width != width || env.height != height) {
+		if (env.width != width || env.height != height || surfaceSc != sc) {
 
 			if (eglWindowSurface != null) {
 				releaseEglContext();
@@ -146,14 +151,15 @@ public class Render {
 			}
 
 			int[] surface_attribs = {
-					EGL10.EGL_WIDTH, width,
-					EGL10.EGL_HEIGHT, height,
+					EGL10.EGL_WIDTH, width * sc,
+					EGL10.EGL_HEIGHT, height * sc,
 					EGL10.EGL_NONE};
 			eglWindowSurface = egl.eglCreatePbufferSurface(eglDisplay, eglConfig, surface_attribs);
 			egl.eglMakeCurrent(eglDisplay, eglWindowSurface, eglWindowSurface, eglContext);
 
-			glViewport(0, 0, width, height);
+			glViewport(0, 0, width * sc, height * sc);
 			Program.create();
+			surfaceSc = sc;
 			env.width = width;
 			env.height = height;
 			glClearColor(0, 0, 0, 1);
@@ -171,7 +177,7 @@ public class Render {
 			glDisable(GL_SCISSOR_TEST);
 		} else {
 			glEnable(GL_SCISSOR_TEST);
-			glScissor(l, t, r - l, b - t);
+			glScissor(l * sc, t * sc, (r - l) * sc, (b - t) * sc);
 		}
 		glClear(GL_DEPTH_BUFFER_BIT);
 		backCopied = false;
@@ -182,11 +188,12 @@ public class Render {
 		targetTexture = tex;
 		int width = tex.getWidth();
 		int height = tex.getHeight();
+		sc = 1;
 		if (eglContext == null) {
 			init();
 		}
 		EGL10 egl = (EGL10) EGLContext.getEGL();
-		if (env.width != width || env.height != height) {
+		if (env.width != width || env.height != height || surfaceSc != sc) {
 
 			if (eglWindowSurface != null) {
 				releaseEglContext();
@@ -202,6 +209,7 @@ public class Render {
 
 			glViewport(0, 0, width, height);
 			Program.create();
+			surfaceSc = sc;
 			env.width = width;
 			env.height = height;
 		}
@@ -271,7 +279,7 @@ public class Render {
 			glActiveTexture(GL_TEXTURE1);
 			glBindTexture(GL_TEXTURE_2D, bgTextureId.get(0));
 		}
-		Bitmap targetImage = targetGraphics.getBitmap();
+		Bitmap targetImage = targetGraphics.getRawBitmap();
 		GLUtils.texImage2D(GL_TEXTURE_2D, 0, targetImage, 0);
 		checkGlError("texImage2D");
 
@@ -541,7 +549,7 @@ public class Render {
 				copy2d(false);
 			}
 			Rect clip = this.gClip;
-			Utils.glReadPixels(clip.left, clip.top, clip.width(), clip.height(), targetGraphics.getBitmap());
+			Utils.glReadPixels(clip.left * sc, clip.top * sc, clip.width() * sc, clip.height() * sc, targetGraphics.getRawBitmap());
 			targetGraphics = null;
 		}
 		releaseEglContext();
@@ -775,7 +783,7 @@ public class Render {
 			glDisable(GL_SCISSOR_TEST);
 		} else {
 			glEnable(GL_SCISSOR_TEST);
-			glScissor(l, t, r - l, b - t);
+			glScissor(l * sc, t * sc, (r - l) * sc, (b - t) * sc);
 		}
 		releaseEglContext();
 	}
@@ -1451,7 +1459,7 @@ public class Render {
 				glReadPixels(0, 0, 256, 256, GL_RGBA, GL_UNSIGNED_BYTE, targetTexture.image.getRaster());
 			} else if (targetGraphics != null) {
 				Rect clip = this.gClip;
-				Utils.glReadPixels(clip.left, clip.top, clip.width(), clip.height(), targetGraphics.getBitmap());
+				Utils.glReadPixels(clip.left * sc, clip.top * sc, clip.width() * sc, clip.height() * sc, targetGraphics.getRawBitmap());
 			}
 		} finally {
 			stack.clear();
