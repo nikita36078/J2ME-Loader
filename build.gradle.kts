@@ -4,6 +4,6 @@ plugins {
     alias(libs.plugins.android.library) apply false
 }
 
-tasks.register('clean', Delete) {
-    delete rootProject.buildDir
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
 }
