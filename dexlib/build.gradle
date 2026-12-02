@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    compileSdk = COMPILE_SDK
+    compileSdk = libs.versions.compileSdk.get().toInteger()
     namespace 'ru.playsoftware.j2meloader.dexlib'
 
     defaultConfig {
-        minSdk MIN_SDK
-        targetSdk TARGET_SDK
+        minSdk = libs.versions.minSdk.get().toInteger()
+        targetSdk = libs.versions.targetSdk.get().toInteger()
     }
 
     buildTypes {
@@ -30,8 +30,8 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'net.lingala.zip4j:zip4j:2.11.6'
-    implementation 'org.ow2.asm:asm:9.11'
+    implementation libs.zip4j
+    implementation libs.asm
 
-    testImplementation 'junit:junit:4.13.2'
+    testImplementation libs.junit
 }
