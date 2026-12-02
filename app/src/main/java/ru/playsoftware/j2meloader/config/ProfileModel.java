@@ -109,6 +109,30 @@ public class ProfileModel {
 
 	@SerializedName("FontAntiAlias")
 	public boolean fontAA;
+	/** Pure touchscreen phone (no keypad). */
+	public boolean phoneTouch;
+	/** Screen filter preset: off, crt, scan, lcd, gb, sepia, dim. */
+	public String filterMode = "off";
+	/** Phone body drawn around the screen: candy or none. */
+	public String phoneSkin = "candy";
+	/** Emoji shown for this phone. */
+	public String phoneIcon = "";
+	/** Key remapping for the phone keypad, "from=to;from=to". */
+	public String keyMap = "";
+	/** Phone brand look: nokia, se, samsung. */
+	public String phoneBrand = "nokia";
+	/** dark or light screen menus. */
+	public String uiTheme = "dark";
+	/** Built-in wallpaper id (empty = the brand's own). */
+	public String wallpaper = "";
+	/** Key sound pack of this phone (empty = global setting). */
+	public String keySound = "";
+	/** Theme this phone uses ("" = none, null = not chosen yet). */
+	public String nthTheme;
+	/** Image phone body: "", c2-01, c3-00 or c7-00. */
+	public String chassis = "";
+	/** Landscape touchscreen phone. */
+	public boolean phoneLandscape;
 
 	@SerializedName("TouchInput")
 	public boolean touchInput;
@@ -196,6 +220,7 @@ public class ProfileModel {
 		showKeyboard = true;
 		touchInput = true;
 
+		vkType = 7; // Phone (D-pad)
 		vkButtonShape = VirtualKeyboard.ROUND_RECT_SHAPE;
 		vkAlpha = 64;
 

@@ -63,6 +63,9 @@ public interface AppItemDao {
 	@Query("SELECT * FROM apps WHERE title = :name AND author = :vendor")
 	AppItem get(String name, String vendor);
 
+	@Query("SELECT * FROM apps WHERE title = :name AND author = :vendor")
+	List<AppItem> getAllNamed(String name, String vendor);
+
 	@Query("SELECT * FROM apps WHERE id = :id")
 	AppItem get(int id);
 }

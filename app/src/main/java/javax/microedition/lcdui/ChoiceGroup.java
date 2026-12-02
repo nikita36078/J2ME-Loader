@@ -43,7 +43,6 @@ public class ChoiceGroup extends Item implements Choice {
 
 	private AdapterView<?> view;
 	private int fitPolicy;
-	private boolean spinnerInitialized;
 
 	private final SimpleEvent msgSetSelection = new SimpleEvent() {
 		@Override
@@ -264,9 +263,6 @@ public class ChoiceGroup extends Item implements Choice {
 			if (selectedArray.length < size) {
 				throw new IllegalArgumentException("Array is too short");
 			}
-			if (size == 0) {
-				return;
-			}
 
 			if (choiceType == MULTIPLE) {
 				for (int i = 0; i < size; i++) {
@@ -367,7 +363,6 @@ public class ChoiceGroup extends Item implements Choice {
 					spinner.setAdapter((SpinnerAdapter) adapter);
 
 					msgSetSelection.run();
-					spinnerInitialized = false;
 					view.setOnItemSelectedListener(new ItemSelectedListener());
 				}
 				return view;
@@ -404,16 +399,7 @@ public class ChoiceGroup extends Item implements Choice {
 	private class ItemSelectedListener implements AdapterView.OnItemSelectedListener {
 		@Override
 		public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-			if (!spinnerInitialized) {
-				spinnerInitialized = true;
-				return;
-			}
-
-			boolean changed = false;
 			synchronized (items) {
-				if (position < 0 || position >= items.size()) {
-					return;
-				}
 				CompoundItem item = items.get(position);
 				if (!item.isSelected()) {
 					for (CompoundItem it : items) {
@@ -421,12 +407,9 @@ public class ChoiceGroup extends Item implements Choice {
 					}
 					item.setSelected(true);
 					adapter.notifyDataSetChanged();
-					changed = true;
 				}
 			}
-			if (changed) {
-				notifyStateChanged();
-			}
+			notifyStateChanged();
 		}
 
 		@Override

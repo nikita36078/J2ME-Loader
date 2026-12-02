@@ -106,12 +106,12 @@ public class BackupActivity extends BaseActivity {
 	}
 
 	private void openExportPicker() {
-		String name = "J2ME-Loader-backup-"
+		String name = "ArigatoMe-backup-"
 				+ new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()) + ".zip";
 		try {
 			exportLauncher.launch(name);
 		} catch (ActivityNotFoundException e) {
-			Toast.makeText(this, R.string.error_no_picker, Toast.LENGTH_SHORT).show();
+			ru.playsoftware.j2meloader.util.ScreenToast.show(this, R.string.error_no_picker);
 			Log.e(TAG, "Can't open file picker", e);
 		}
 	}
@@ -136,7 +136,7 @@ public class BackupActivity extends BaseActivity {
 					"application/octet-stream"
 			});
 		} catch (ActivityNotFoundException e) {
-			Toast.makeText(this, R.string.error_no_picker, Toast.LENGTH_SHORT).show();
+			ru.playsoftware.j2meloader.util.ScreenToast.show(this, R.string.error_no_picker);
 			Log.e(TAG, "Can't open file picker", e);
 		}
 	}
@@ -153,8 +153,7 @@ public class BackupActivity extends BaseActivity {
 				.observeOn(AndroidSchedulers.mainThread())
 				.subscribe(() -> {
 					dismissProgress();
-					Toast.makeText(this, R.string.backup_export_done,
-							Toast.LENGTH_SHORT).show();
+					ru.playsoftware.j2meloader.util.ScreenToast.show(this, R.string.backup_export_done);
 				}, throwable -> onBackupError(throwable, R.string.backup_export_failed)));
 	}
 
@@ -179,8 +178,7 @@ public class BackupActivity extends BaseActivity {
 				.observeOn(AndroidSchedulers.mainThread())
 				.subscribe(() -> {
 					dismissProgress();
-					Toast.makeText(this, R.string.backup_import_done,
-							Toast.LENGTH_SHORT).show();
+					ru.playsoftware.j2meloader.util.ScreenToast.show(this, R.string.backup_import_done);
 					triggerRebirth();
 				}, throwable -> onBackupError(throwable, R.string.backup_import_failed)));
 	}

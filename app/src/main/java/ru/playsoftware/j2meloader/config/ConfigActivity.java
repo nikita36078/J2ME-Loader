@@ -74,10 +74,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.Locale;
 import java.util.Set;
 
-import javax.microedition.lcdui.keyboard.KeyMapper;
 import javax.microedition.shell.MicroActivity;
 import javax.microedition.util.ContextHolder;
 
@@ -216,18 +214,6 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		binding.updateKeyboardOutlineColor.setOnClickListener(this);
 		binding.updateEncoding.setOnClickListener(this::showCharsetPicker);
 		binding.tuneSelectedShader.setOnClickListener(this::showShaderSettings);
-		binding.tuneKeyCodes.setOnClickListener(this::showKeyCodeSettings);
-		binding.editKeyboardLayout.setOnClickListener(this::showKeyboardLayoutEditor);
-		binding.buttonsLayoutSelector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-			@Override
-			public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-				updateKeyCodesButtonVisibility();
-			}
-
-			@Override
-			public void onNothingSelected(AdapterView<?> parent) {
-			}
-		});
 		binding.scaleRatio.addTextChangedListener(new TextWatcher() {
 			@Override
 			public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -348,13 +334,7 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 			spSoundBankAdapter.addAll(files);
 		}
 		spSoundBankAdapter.notifyDataSetChanged();
-		updateSoundBankSelection();
-	}
-
-	@SuppressWarnings("unchecked")
-	private void updateSoundBankSelection() {
-		ArrayAdapter<String> adapter = (ArrayAdapter<String>) binding.soundbankSelector.getAdapter();
-		int position = adapter == null ? -1 : adapter.getPosition(params.soundBank);
+		int position = spSoundBankAdapter.getPosition(params.soundBank);
 		binding.soundbankSelector.setSelection(Math.max(position, 0));
 	}
 
@@ -418,24 +398,6 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		ShaderTuneDialog.newInstance(shader).show(getSupportFragmentManager(), "ShaderTuning");
 	}
 
-	private void showKeyCodeSettings(View v) {
-		Intent i = new Intent(getIntent().getAction(), Uri.parse(configDir.getPath()),
-				this, KeyCodesActivity.class);
-		startActivity(i);
-	}
-
-	private void showKeyboardLayoutEditor(View v) {
-		Intent i = new Intent(getIntent().getAction(), Uri.parse(configDir.getPath()),
-				this, KeyboardLayoutActivity.class);
-		startActivity(i);
-	}
-
-	private void updateKeyCodesButtonVisibility() {
-		int visible = binding.buttonsLayoutSelector.getSelectedItemPosition() == KeyMapper.CUSTOM_LAYOUT
-				? View.VISIBLE : View.GONE;
-		binding.tuneKeyCodes.setVisibility(visible);
-	}
-
 	private void initShaderSpinner() {
 		if (spShaderAdapter != null) {
 			binding.shaderRoot.setVisibility(View.VISIBLE);
@@ -450,7 +412,7 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		spShaderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, list);
 		spShaderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		binding.shaderSelector.setAdapter(spShaderAdapter);
-		File[] files = dir.listFiles((f) -> f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".ini"));
+		File[] files = dir.listFiles((f) -> f.isFile() && f.getName().toLowerCase().endsWith(".ini"));
 		if (files != null) {
 			for (File file : files) {
 				String text = FileUtils.getText(file.getAbsolutePath());
@@ -703,7 +665,6 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		binding.fpsLimit.setText(fpsLimit > 0 ? Integer.toString(fpsLimit) : "");
 
 		binding.buttonsLayoutSelector.setSelection(params.keyCodesLayout);
-		updateKeyCodesButtonVisibility();
 		binding.buttonShapeSelector.setSelection(params.vkButtonShape);
 		binding.changeOpacitySeekbar.setProgress(params.vkAlpha);
 		int vkHideDelay = params.vkHideDelay;
@@ -721,7 +682,6 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		}
 		binding.systemProperties.setText(getSystemProperties(systemProperties));
 		binding.disablePauseToggle.setChecked(params.disablePause);
-		updateSoundBankSelection();
 	}
 
 	private void saveParams() {
@@ -864,7 +824,6 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		} else if (itemId == R.id.action_reset_settings) {
 			params = new ProfileModel(configDir);
 			loadParams(false);
-			saveParams();
 		} else if (itemId == R.id.action_reset_layout) {//noinspection ResultOfMethodCallIgnored
 			keylayoutFile.delete();
 			loadKeyLayout();

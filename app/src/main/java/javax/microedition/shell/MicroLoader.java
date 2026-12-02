@@ -82,6 +82,21 @@ public class MicroLoader {
 
 	ProfileModel params;
 	private final File appDir;
+
+	/** HD cannot work with libraries that write straight into the game's bitmap (M3G, Nokia 3D, OpenGL, DirectGraphics). */
+	private static boolean usesDirectBitmapApis(File dex) {
+		try {
+			if (!dex.isFile() || dex.length() > 64L * 1024 * 1024) return false;
+			String s = new String(FileUtils.getBytes(dex), java.nio.charset.StandardCharsets.ISO_8859_1);
+			String[] needles = {"javax/microedition/m3g/", "com/nokia/mid/m3d", "com/mexa/opgl", "DirectGraphics",
+					"com/vodafone/v10/graphics/sprite", "com/siemens/mp/lcdui/Image"};
+			for (String n : needles) {
+				if (s.contains(n)) return true;
+			}
+		} catch (Exception ignored) {
+		}
+		return false;
+	}
 	private final Context context;
 	private final String workDir;
 	private final String appDirName;
@@ -110,26 +125,19 @@ public class MicroLoader {
 			FileUtils.clearDirectory(cacheDir);
 		}
 		File internalDriveDir = new File(Config.getFsInternalDir());
-		ensureDirectory(internalDriveDir);
+		if (!internalDriveDir.exists()) {
+			internalDriveDir.mkdirs();
+		}
 		File externalDriveDir = new File(Config.getFsExternalDir());
-		ensureDirectory(externalDriveDir);
-		File appDataDir = new File(Config.getDataDir(), appDirName);
-		ensureDirectory(new File(appDataDir, "private"));
-		ensureDirectory(new File(appDataDir, "cache"));
-		ensureDirectory(new File(externalDriveDir, Environment.DIRECTORY_PICTURES));
-		ensureDirectory(new File(externalDriveDir, Environment.DIRECTORY_MUSIC));
+		if (!externalDriveDir.exists()) {
+			externalDriveDir.mkdirs();
+		}
 		StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder()
 				.permitNetwork()
 				.penaltyLog()
 				.build();
 		StrictMode.setThreadPolicy(policy);
 		return true;
-	}
-
-	private static void ensureDirectory(File dir) {
-		if (!dir.isDirectory() && !dir.mkdirs()) {
-			Log.w(TAG, "Can't create directory: " + dir);
-		}
 	}
 
 	LinkedHashMap<String, String> loadMIDletList() throws IOException {
@@ -221,19 +229,59 @@ public class MicroLoader {
 		final String country = defaultLocale.getCountry();
 		System.setProperty("microedition.locale", defaultLocale.getLanguage()
 				+ (country.length() == 2 ? "-" + country : ""));
-		// sys -> <emulatorDir>/data, e -> public storage
-		String dataUri = "file:///sys/" + appDirName;
-		System.setProperty("fileconn.dir.cache", dataUri + "/cache/");
-		System.setProperty("fileconn.dir.private", dataUri + "/private/");
-		System.setProperty("fileconn.dir.photos",
-				"file:///e:/" + Environment.DIRECTORY_PICTURES + "/");
-		System.setProperty("fileconn.dir.music",
-				"file:///e:/" + Environment.DIRECTORY_MUSIC + "/");
+		// FIXME: 21.10.2020 Config.getDataDir() may be in different storage
+		final String primaryStoragePath = Environment.getExternalStorageDirectory().getPath();
+		String dataUri = "file:///c:" + Config.getDataDir().substring(primaryStoragePath.length()) + appDirName;
+		String musicUri = "file:///c:" + Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+				.getPath().substring(primaryStoragePath.length());
+		System.setProperty("fileconn.dir.cache", dataUri + "/cache");
+		System.setProperty("fileconn.dir.private", dataUri + "/private");
+		System.setProperty("fileconn.dir.music", musicUri);
 		System.setProperty("user.home", Config.getFsInternalDir());
 	}
 
 	public int getOrientation() {
 		return params.orientation;
+	}
+
+	public int getScreenWidth() {
+		return params.screenWidth;
+	}
+
+	public int getScreenHeight() {
+		return params.screenHeight;
+	}
+
+	public String getChassis() {
+		return params.chassis == null ? "" : params.chassis;
+	}
+
+	public String getSkin() {
+		return params.phoneSkin == null ? "candy" : params.phoneSkin;
+	}
+
+	public String getBrand() {
+		return params.phoneBrand == null ? "nokia" : params.phoneBrand;
+	}
+
+	public boolean isLightUi() {
+		return "light".equals(params.uiTheme);
+	}
+
+	public String getKeySound() {
+		return params.keySound == null ? "" : params.keySound;
+	}
+
+	public String getFilterMode() {
+		return params.filterMode == null ? "off" : params.filterMode;
+	}
+
+	public String getKeyMap() {
+		return params.keyMap == null ? "" : params.keyMap;
+	}
+
+	public boolean isTouchPhone() {
+		return params.phoneTouch;
 	}
 
 	public boolean isPauseDisabled() {
@@ -273,7 +321,7 @@ public class MicroLoader {
 			int screenWidth = params.screenWidth;
 			int screenHeight = params.screenHeight;
 			Displayable.setVirtualSize(screenWidth, screenHeight);
-			Canvas.setBackgroundColor(params.screenBackgroundColor);
+			Canvas.setBackgroundColor(0x000000);
 			Canvas.setScale(params.screenGravity, params.screenScaleType, params.screenScaleRatio);
 			Canvas.setFilterBitmap(params.screenFilter);
 			EventQueue.setImmediate(params.immediateMode);
@@ -287,12 +335,26 @@ public class MicroLoader {
 			Canvas.setForceFullscreen(params.forceFullscreen);
 			Canvas.setShowFps(params.showFps);
 			Canvas.setLimitFps(params.fpsLimit);
+			// per-game choices made in the in-game tools menu
+			android.content.SharedPreferences pp = ru.playsoftware.j2meloader.home.PadPrefs.get(ContextHolder.getAppContext());
+			String gk = appDir.getName();
+			if (pp.getBoolean("fps_" + gk, false)) Canvas.setShowFps(true);
+			if (pp.getBoolean("saver_" + gk, false)) Canvas.setLimitFps(20);
+			int gs = pp.getInt("scale_" + gk, -1);
+			if (gs >= 0) Canvas.setScaleType(gs);
+			int hd = pp.getInt("hd_" + gk, pp.getInt("hd_default", 1));
+			Canvas.setHdKey(gk);
+			if (pp.getBoolean("hd_block_" + gk, false)) hd = 1;
+			if (hd > 1 && usesDirectBitmapApis(new File(appDir, Config.MIDLET_DEX_FILE))) hd = 1;
+			Canvas.setHdScale(hd);
+			javax.microedition.lcdui.Image.setUpscaleMode(pp.getInt("upscale_mode", 0));
 
 			Font.applySettings(params);
 
 			KeyMapper.setKeyMapping(params);
 			Canvas.setHasTouchInput(params.touchInput);
-			File sb = new File(workDir + Config.SOUNDBANKS_DIR + params.soundBank);
+			String gameBank = pp.getString("sb_" + gk, "");
+			File sb = new File(workDir + Config.SOUNDBANKS_DIR + (gameBank.isEmpty() ? params.soundBank : gameBank));
 			if (sb.exists()) {
 				soundBank = sb.getPath();
 			}
@@ -300,6 +362,9 @@ public class MicroLoader {
 			e.printStackTrace();
 		}
 	}
+
+	/** Title of the running game, used to file its screenshots in the game gallery. */
+	static String shotTitle;
 
 	void takeScreenshot(Canvas canvas, SingleObserver<String> observer) {
 		canvas.getScreenShot()
@@ -311,13 +376,24 @@ public class MicroLoader {
 					//noinspection SpellCheckingInspection
 					SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US);
 					String fileName = "Screenshot_" + simpleDateFormat.format(now) + ".png";
-					File screenshotDir = new File(Config.SCREENSHOTS_DIR);
+					File screenshotDir = ru.playsoftware.j2meloader.util.PhoneStore.dir(ru.playsoftware.j2meloader.util.PhoneStore.IMAGES);
 					File screenshotFile = new File(screenshotDir, fileName);
 					if (!screenshotDir.exists() && !screenshotDir.mkdirs()) {
 						throw new IOException("Can't create directory: " + screenshotDir);
 					}
 					try (BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(screenshotFile))) {
 						bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+					}
+					try {
+						String t = shotTitle != null && !shotTitle.trim().isEmpty() ? shotTitle : appDirName;
+						File gd = new File(context.getApplicationContext().getFilesDir(),
+								"game_shots/" + t.replaceAll("[^A-Za-z0-9 ._-]", "_"));
+						if (gd.isDirectory() || gd.mkdirs()) {
+							try (BufferedOutputStream o2 = new BufferedOutputStream(new FileOutputStream(new File(gd, fileName)))) {
+								bitmap.compress(Bitmap.CompressFormat.PNG, 100, o2);
+							}
+						}
+					} catch (Exception ignored) {
 					}
 					return screenshotFile.getAbsolutePath();
 				})

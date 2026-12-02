@@ -313,6 +313,8 @@ public class AppInstaller {
 			}
 		}
 		newDesc.writeTo(new File(tmpDir, Config.MIDLET_MANIFEST_FILE));
+		String jarHash = ru.playsoftware.j2meloader.home.GameMeta.sha16(srcJar);
+		ru.playsoftware.j2meloader.home.GameMeta.saveHash(tmpDir, jarHash);
 		FileUtils.deleteDirectory(targetDir);
 		if (!tmpDir.renameTo(targetDir)) {
 			throw new ConverterException("Can't move '" + tmpDir + "' to '" + targetDir + "'");
@@ -346,6 +348,34 @@ public class AppInstaller {
 		}
 		currentApp = app;
 		appRepository.insert(app);
+		try {
+			ru.playsoftware.j2meloader.home.GameMeta.applyLocal(context, new File(app.getPathExt()).getName(), name);
+		} catch (Throwable ignored) {
+		}
+		try {
+			String key = new File(app.getPathExt()).getName();
+			android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+			if (!sp.contains("res_" + key)) {
+				try {
+					org.json.JSONObject lm = ru.playsoftware.j2meloader.home.GameMeta.get(context, key);
+					String rs = lm == null ? "" : lm.optString("res");
+					if (rs.matches("\\d+x\\d+")) {
+						String[] wh = rs.split("x");
+						ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(context, key,
+								Integer.parseInt(wh[0]), Integer.parseInt(wh[1]));
+					}
+				} catch (Throwable ignored) {
+				}
+			}
+			if (!sp.contains("res_" + key)) {
+				int[] r = ru.playsoftware.j2meloader.util.ResolutionDetect.detect(newDesc.getAttrs(),
+						srcFile == null ? null : srcFile.getName(), name, appDirName);
+				if (r != null) ru.playsoftware.j2meloader.config.PhoneProfiles.setGameResolution(context, key, r[0], r[1]);
+			}
+		} catch (Throwable ignored) {
+		}
+		ru.playsoftware.j2meloader.config.PhoneProfiles.addOwner(context, app.getPathExt(),
+				ru.playsoftware.j2meloader.config.PhoneProfiles.active(context).getName());
 		clearCache();
 		deleteTemp();
 		emitter.onSuccess(STATUS_SUCCESS);
@@ -385,21 +415,35 @@ public class AppInstaller {
 		// Remove invalid characters from app path
 		String name = newDesc.getName();
 		String vendor = newDesc.getVendor();
-		currentApp = appRepository.get(name, vendor);
-		if (currentApp == null) {
-			generatePathName(name.replaceAll(FileUtils.ILLEGAL_FILENAME_CHARS, "").trim());
+		String clean = name.replaceAll(FileUtils.ILLEGAL_FILENAME_CHARS, "").trim();
+		android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+		String phone = ru.playsoftware.j2meloader.config.PhoneProfiles.active(context).getName();
+		java.util.List<AppItem> same = appRepository.getAllNamed(name, vendor);
+		AppItem own = null;
+		for (AppItem a : same) {
+			String o = sp.getString("own_" + a.getPathExt(), null);
+			if (o == null || o.equals(phone)) {
+				own = a;
+				break;
+			}
+		}
+		if (own == null) {
+			// Same game owned by another phone (or a new game): install a separate copy for this phone.
+			currentApp = null;
+			generatePathName(clean, "");
 			return STATUS_NEW;
 		}
+		currentApp = own;
 		appDirName = currentApp.getPath();
 		targetDir = new File(Config.getAppDir(), appDirName);
 		return newDesc.compareVersion(currentApp.getVersion());
 	}
 
-	private void generatePathName(String name) {
+	private void generatePathName(String name, String sfx) {
 		String appsDir = Config.getAppDir();
-		File dir = new File(appsDir, name);
+		File dir = new File(appsDir, name + sfx);
 		for (int i = 1; dir.exists(); i++) {
-			dir = new File(appsDir, name + "_" + i);
+			dir = new File(appsDir, name + "_" + i + sfx);
 		}
 		appDirName = dir.getName();
 		targetDir = dir;

@@ -12,11 +12,11 @@ android {
     namespace 'ru.playsoftware.j2meloader'
 
     defaultConfig {
-        applicationId "ru.playsoftware.j2meloader"
+        applicationId "com.arigatome.app"
         minSdk MIN_SDK
         targetSdk TARGET_SDK
-        versionCode 103
-        versionName "1.9.1"
+        versionCode 101
+        versionName "1.0.0"
         resValue 'string', 'app_name', rootProject.name
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -136,7 +136,7 @@ androidComponents {
         if (variant.buildType == 'debug' && variant.flavorName != 'midlet') {
             variant.resValues.put(
                     variant.makeResValueKey('string', 'app_name'),
-                    new ResValue('JL-Debug', null))
+                    new ResValue('arigatoMe-Debug', null))
         }
         def baseName = variant.flavorName == 'midlet' ? "${midletArchivesBaseName}-" : "${rootProject.name}-"
         variant.outputs.each { output ->
@@ -180,8 +180,8 @@ dependencies {
     implementation "androidx.room:room-rxjava2:$roomVersion"
     annotationProcessor "androidx.room:room-compiler:$roomVersion"
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
-    implementation "androidx.activity:activity:1.12.4" // api21
-    implementation 'androidx.appcompat:appcompat:1.7.1' // api21
+    implementation "androidx.activity:activity:1.13.0"
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.13.0' // api21
     implementation 'androidx.preference:preference:1.2.1'

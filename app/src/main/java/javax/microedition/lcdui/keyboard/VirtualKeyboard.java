@@ -20,15 +20,18 @@ package javax.microedition.lcdui.keyboard;
 import static javax.microedition.lcdui.keyboard.KeyMapper.SE_KEY_SPECIAL_GAMING_A;
 import static javax.microedition.lcdui.keyboard.KeyMapper.SE_KEY_SPECIAL_GAMING_B;
 
+import android.content.SharedPreferences;
 import android.graphics.PointF;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
 import android.util.SparseBooleanArray;
+import android.view.SoundEffectConstants;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 
 import java.io.DataInputStream;
 import java.io.File;
@@ -80,10 +83,18 @@ public class VirtualKeyboard implements Overlay, Runnable {
 	private static final int TYPE_ARR_NUM = 4;
 	private static final int TYPE_NUMBERS = 5;
 	private static final int TYPE_ARROWS = 6;
+	private static final int TYPE_PHONE_DPAD = 7;
+	// height of the D-pad rows relative to a number-key row
+	private static final float DPAD_ROW_FACTOR = 0.6f;
 
 	private static final float PHONE_KEY_ROWS = 5;
 	private static final float PHONE_KEY_SCALE_X = 2.0f;
 	private static final float PHONE_KEY_SCALE_Y = 0.75f;
+	public static final int PRESET_LARGE_SCREEN = 1;
+	public static final int PRESET_BALANCED = 2;
+	public static final int PRESET_LARGE_KEYS = 3;
+	private static final float[] PRESET_FACTORS = {0.65f, 0.8f, 1.0f, 1.25f, 1.5f};
+	private static final String PREF_PHONE_PRESET = "pref_keypad_size";
 	private static final long[] REPEAT_INTERVALS = {200, 400, 128, 128, 128, 128, 128};
 
 	private static final int SCREEN = -1;
@@ -189,9 +200,12 @@ public class VirtualKeyboard implements Overlay, Runnable {
 			Math.min(ContextHolder.getDisplayWidth(), ContextHolder.getDisplayHeight()) / 6.0f;
 	private float snapRadius;
 	private int layoutVariant;
+	private float phoneScaleY = PHONE_KEY_SCALE_Y;
+	private int phonePreset = PRESET_BALANCED;
 
 	public VirtualKeyboard(ProfileModel settings) {
 		this.settings = settings;
+		loadPhonePreset();
 		this.saveFile = new File(settings.dir + Config.MIDLET_KEY_LAYOUT_FILE);
 
 		for (int i = KEY_NUM1; i < 9; i++) {
@@ -277,7 +291,7 @@ public class VirtualKeyboard implements Overlay, Runnable {
 			case TYPE_PHONE:
 				for (int j = 0, len = keyScales.length; j < len;) {
 					keyScales[j++] = PHONE_KEY_SCALE_X;
-					keyScales[j++] = PHONE_KEY_SCALE_Y;
+					keyScales[j++] = phoneScaleY;
 				}
 
 				setSnap(KEY_NUM0, SCREEN, RectSnap.INT_SOUTH, true);
@@ -313,7 +327,7 @@ public class VirtualKeyboard implements Overlay, Runnable {
 			case TYPE_PHONE_ARROWS:
 				for (int j = 0, len = keyScales.length; j < len;) {
 					keyScales[j++] = PHONE_KEY_SCALE_X;
-					keyScales[j++] = PHONE_KEY_SCALE_Y;
+					keyScales[j++] = phoneScaleY;
 				}
 
 				setSnap(KEY_NUM0, SCREEN, RectSnap.INT_SOUTH, true);
@@ -345,6 +359,48 @@ public class VirtualKeyboard implements Overlay, Runnable {
 				setSnap(KEY_DOWN_LEFT, KEY_NUM4, RectSnap.EXT_SOUTH, false);
 				setSnap(KEY_DOWN_RIGHT, KEY_NUM6, RectSnap.EXT_SOUTH, false);
 				setSnap(KEY_NUM8, KEY_NUM5, RectSnap.EXT_SOUTH, false);
+				break;
+			case TYPE_PHONE_DPAD:
+				for (int j = 0, len = keyScales.length; j < len;) {
+					keyScales[j++] = PHONE_KEY_SCALE_X;
+					keyScales[j++] = phoneScaleY;
+				}
+				// shorter rows for the D-pad block: arrows (0), soft keys (1), A/B/C/D (2), fire (4)
+				keyScales[1] = phoneScaleY * DPAD_ROW_FACTOR;
+				keyScales[3] = phoneScaleY * DPAD_ROW_FACTOR;
+				keyScales[5] = phoneScaleY * DPAD_ROW_FACTOR;
+				keyScales[9] = phoneScaleY * DPAD_ROW_FACTOR;
+
+				setSnap(KEY_NUM0, SCREEN, RectSnap.INT_SOUTH, true);
+				setSnap(KEY_STAR, KEY_NUM0, RectSnap.EXT_WEST, true);
+				setSnap(KEY_POUND, KEY_NUM0, RectSnap.EXT_EAST, true);
+				setSnap(KEY_NUM7, KEY_STAR, RectSnap.EXT_NORTH, true);
+				setSnap(KEY_NUM8, KEY_NUM7, RectSnap.EXT_EAST, true);
+				setSnap(KEY_NUM9, KEY_NUM8, RectSnap.EXT_EAST, true);
+				setSnap(KEY_NUM4, KEY_NUM7, RectSnap.EXT_NORTH, true);
+				setSnap(KEY_NUM5, KEY_NUM4, RectSnap.EXT_EAST, true);
+				setSnap(KEY_NUM6, KEY_NUM5, RectSnap.EXT_EAST, true);
+				setSnap(KEY_NUM1, KEY_NUM4, RectSnap.EXT_NORTH, true);
+				setSnap(KEY_NUM2, KEY_NUM1, RectSnap.EXT_EAST, true);
+				setSnap(KEY_NUM3, KEY_NUM2, RectSnap.EXT_EAST, true);
+				// D-pad block: down row, then left/fire/right, then soft keys + up
+				setSnap(KEY_DOWN, KEY_NUM2, RectSnap.EXT_NORTH, true);
+				setSnap(KEY_A, KEY_DOWN, RectSnap.EXT_WEST, true);
+				setSnap(KEY_B, KEY_DOWN, RectSnap.EXT_EAST, true);
+				setSnap(KEY_FIRE, KEY_DOWN, RectSnap.EXT_NORTH, true);
+				setSnap(KEY_LEFT, KEY_FIRE, RectSnap.EXT_WEST, true);
+				setSnap(KEY_RIGHT, KEY_FIRE, RectSnap.EXT_EAST, true);
+				setSnap(KEY_UP, KEY_FIRE, RectSnap.EXT_NORTH, true);
+				setSnap(KEY_SOFT_LEFT, KEY_UP, RectSnap.EXT_WEST, true);
+				setSnap(KEY_SOFT_RIGHT, KEY_UP, RectSnap.EXT_EAST, true);
+
+				setSnap(KEY_C, SCREEN, RectSnap.INT_NORTHWEST, false);
+				setSnap(KEY_D, SCREEN, RectSnap.INT_NORTHEAST, false);
+				setSnap(KEY_UP_LEFT, KEY_C, RectSnap.EXT_SOUTH, false);
+				setSnap(KEY_UP_RIGHT, KEY_D, RectSnap.EXT_SOUTH, false);
+				setSnap(KEY_DOWN_LEFT, KEY_UP_LEFT, RectSnap.EXT_SOUTH, false);
+				setSnap(KEY_DOWN_RIGHT, KEY_UP_RIGHT, RectSnap.EXT_SOUTH, false);
+				setSnap(KEY_MENU, SCREEN, RectSnap.INT_NORTHEAST, false);
 				break;
 			case TYPE_NUM_ARR:
 			default:
@@ -486,8 +542,51 @@ public class VirtualKeyboard implements Overlay, Runnable {
 		return layoutVariant;
 	}
 
+	private void loadPhonePreset() {
+		try {
+			SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(ContextHolder.getAppContext());
+			int p = Integer.parseInt(sp.getString(PREF_PHONE_PRESET, String.valueOf(PRESET_BALANCED)));
+			if (p < 0 || p >= PRESET_FACTORS.length) {
+				p = PRESET_BALANCED;
+			}
+			phonePreset = p;
+		} catch (Exception e) {
+			phonePreset = PRESET_BALANCED;
+		}
+		phoneScaleY = PHONE_KEY_SCALE_Y * PRESET_FACTORS[phonePreset];
+	}
+
+	public int getPhonePreset() {
+		return phonePreset;
+	}
+
+	/**
+	 * Changes the key height of the phone-style keypad (Large screen / Balanced / Large keys).
+	 * Only affects the phone layouts. Returns false for other layouts.
+	 */
+	public boolean applyPhonePreset(int preset) {
+		if (preset < 0 || preset >= PRESET_FACTORS.length || !isPhone()) {
+			return false;
+		}
+		phonePreset = preset;
+		phoneScaleY = PHONE_KEY_SCALE_Y * PRESET_FACTORS[preset];
+		try {
+			PreferenceManager.getDefaultSharedPreferences(ContextHolder.getAppContext())
+					.edit().putString(PREF_PHONE_PRESET, String.valueOf(preset)).apply();
+		} catch (Exception e) {
+			Log.w(TAG, "applyPhonePreset: can't save", e);
+		}
+		resetLayout(layoutVariant);
+		if (target != null && target.isShown()) {
+			target.updateSize();
+		}
+		return true;
+	}
+
 	public float getPhoneKeyboardHeight(float w, float h) {
-		return PHONE_KEY_ROWS * getKeySize(w, h) * PHONE_KEY_SCALE_Y;
+		float rows = layoutVariant == TYPE_PHONE_DPAD
+				? 4 + 3 * DPAD_ROW_FACTOR : PHONE_KEY_ROWS;
+		return rows * getKeySize(w, h) * phoneScaleY;
 	}
 
 	public void setLayout(int variant) {
@@ -806,7 +905,8 @@ public class VirtualKeyboard implements Overlay, Runnable {
 	}
 
 	public boolean isPhone() {
-		return layoutVariant == TYPE_PHONE || layoutVariant == TYPE_PHONE_ARROWS;
+		return layoutVariant == TYPE_PHONE || layoutVariant == TYPE_PHONE_ARROWS
+				|| layoutVariant == TYPE_PHONE_DPAD;
 	}
 
 	private void highlightGroup(int group) {
@@ -1144,17 +1244,38 @@ public class VirtualKeyboard implements Overlay, Runnable {
 		return false;
 	}
 
+	private static String repeatMode() {
+		try {
+			return PreferenceManager.getDefaultSharedPreferences(ContextHolder.getAppContext())
+					.getString("pref_key_repeat", "normal");
+		} catch (Exception e) {
+			return "normal";
+		}
+	}
+
 	private void vibrate() {
-		if (settings.vkFeedback) ContextHolder.vibrateKey(FEEDBACK_DURATION);
+		SharedPreferences sp = null;
+		try {
+			sp = PreferenceManager.getDefaultSharedPreferences(ContextHolder.getAppContext());
+		} catch (Exception ignored) {
+		}
+		if (settings.vkFeedback) {
+			int ms = FEEDBACK_DURATION;
+			if (sp != null) {
+				try {
+					ms = Integer.parseInt(sp.getString("pref_key_vibration_ms", String.valueOf(FEEDBACK_DURATION)));
+				} catch (Exception ignored) {
+				}
+			}
+			ContextHolder.vibrateKey(ms);
+		}
+		if (sp != null && sp.getBoolean("pref_key_click", false) && overlayView != null) {
+			overlayView.playSoundEffect(SoundEffectConstants.CLICK);
+		}
 	}
 
 	public void setView(View view) {
 		overlayView = view;
-	}
-
-	public void release() {
-		handler.removeCallbacksAndMessages(null);
-		handler.getLooper().quitSafely();
 	}
 
 	public int getKeyStatesVodafone() {
@@ -1293,14 +1414,27 @@ public class VirtualKeyboard implements Overlay, Runnable {
 		}
 
 		public void onRepeat() {
-			handler.postDelayed(this, repeatCount > 6 ? 80 : REPEAT_INTERVALS[repeatCount++]);
+			String mode = repeatMode();
+			long next;
+			if ("slow".equals(mode)) {
+				next = 250;
+			} else if ("fast".equals(mode)) {
+				next = 60;
+			} else {
+				next = repeatCount > 6 ? 80 : REPEAT_INTERVALS[repeatCount++];
+			}
+			handler.postDelayed(this, next);
 			target.postKeyRepeated(keyCode);
 		}
 
 		protected void onDown() {
 			selected = true;
 			target.postKeyPressed(keyCode);
-			handler.postDelayed(this, 400);
+			String mode = repeatMode();
+			if ("off".equals(mode)) {
+				return;
+			}
+			handler.postDelayed(this, "slow".equals(mode) ? 600 : ("fast".equals(mode) ? 250 : 400));
 		}
 
 		public void onUp() {

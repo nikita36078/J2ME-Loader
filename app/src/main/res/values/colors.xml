@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#525AA0</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="fab_material_red_500">#f44336</color>
     <color name="file_picker_accent">#ffb62e</color>
 
     <!--light theme colors-->
     <color name="primary">#212121</color>
     <color name="primary_dark">#1c1c1c</color>
-    <color name="accent">#ff2e51</color>
+    <color name="accent">#ff7896</color>
     <color name="background">#fafafa</color>
     <color name="text_primary">#000000</color>
     <color name="text_secondary">#353535</color>
@@ -16,4 +16,5 @@
     <color name="config_card">#ffffff</color>
 
     <color name="nnf_separator_color">@color/nnf_light_separator_color</color>
+    <color name="game_window_bg">#FF14141F</color>
 </resources>

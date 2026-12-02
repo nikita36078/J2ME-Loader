@@ -35,6 +35,54 @@ public class Image {
 	private Graphics graphics;
 	private final Rect bounds;
 	private boolean isBlackWhiteAlpha;
+	/** Bitmap pixels per logical pixel (HD mode); bounds and all game-visible sizes stay logical. */
+	private int scale = 1;
+	private boolean drawTarget;
+	private Bitmap hdBitmap;
+	private int hdFactor;
+	private boolean hdFailed;
+	private static int upscaleMode;
+
+	/** 0 = Scale2x/3x (pixel art), 1 = smooth (bilinear), 2 = off (nearest). */
+	public static void setUpscaleMode(int m) {
+		upscaleMode = m;
+	}
+
+	/** Smoothed copy of a loaded (never drawn-on) image for HD canvases; null if not applicable. */
+	Bitmap hdBitmap(int factor) {
+		if (scale != 1 || drawTarget || bitmap.isMutable() || hdFailed || upscaleMode == 2) return null;
+		if (hdBitmap != null && hdFactor == factor) return hdBitmap;
+		Bitmap b = upscaleMode == 1
+				? Bitmap.createScaledBitmap(bitmap, bitmap.getWidth() * factor, bitmap.getHeight() * factor, true)
+				: ImageUpscaler.scale(bitmap, factor);
+		if (b == null) {
+			hdFailed = true;
+			return null;
+		}
+		hdBitmap = b;
+		hdFactor = factor;
+		return b;
+	}
+
+	public int getScale() {
+		return scale;
+	}
+
+	/** Back buffer drawn at `scale` times the game resolution. */
+	public static Image createScaled(int width, int height, int scale) {
+		Bitmap b = Bitmap.createBitmap(width * scale, height * scale, Bitmap.Config.ARGB_8888);
+		Image img = new Image(b);
+		img.scale = scale;
+		img.bounds.right = width;
+		img.bounds.bottom = height;
+		return img;
+	}
+
+	/** Source rectangle in bitmap pixels for a logical rectangle. */
+	public Rect pixelRect(Rect r) {
+		if (scale == 1) return r;
+		return new Rect(r.left * scale, r.top * scale, r.right * scale, r.bottom * scale);
+	}
 
 	public Image(Bitmap bitmap) {
 		if (bitmap == null) {
@@ -112,6 +160,7 @@ public class Image {
 	}
 
 	public Graphics getGraphics() {
+		drawTarget = true;
 		return new Graphics(this);
 	}
 
@@ -128,16 +177,27 @@ public class Image {
 	}
 
 	public void getRGB(int[] rgbData, int offset, int scanlength, int x, int y, int width, int height) {
-		bitmap.getPixels(rgbData, offset, scanlength, x, y, width, height);
+		if (scale == 1) {
+			bitmap.getPixels(rgbData, offset, scanlength, x, y, width, height);
+			return;
+		}
+		int[] tmp = new int[width * scale * height * scale];
+		bitmap.getPixels(tmp, 0, width * scale, x * scale, y * scale, width * scale, height * scale);
+		int half = scale / 2;
+		for (int j = 0; j < height; j++) {
+			for (int i = 0; i < width; i++) {
+				rgbData[offset + j * scanlength + i] = tmp[(j * scale + half) * width * scale + i * scale + half];
+			}
+		}
 	}
 
 	void copyTo(Image dst) {
-		dst.getSingleGraphics().getCanvas().drawBitmap(bitmap, bounds, bounds, null);
+		dst.getSingleGraphics().getCanvas().drawBitmap(bitmap, pixelRect(bounds), bounds, null);
 	}
 
 	void copyTo(Image dst, int x, int y) {
 		Rect r = new Rect(x, y, x + bounds.right, y + bounds.bottom);
-		dst.getSingleGraphics().getCanvas().drawBitmap(bitmap, bounds, r, null);
+		dst.getSingleGraphics().getCanvas().drawBitmap(bitmap, pixelRect(bounds), r, null);
 	}
 
 	public Graphics getSingleGraphics() {
@@ -148,14 +208,15 @@ public class Image {
 	}
 
 	void setSize(int width, int height) {
-		if (width > bitmap.getWidth() || height > bitmap.getHeight()) {
+		if (width * scale > bitmap.getWidth() || height * scale > bitmap.getHeight()) {
 			Bitmap b = bitmap;
-			bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+			bitmap = Bitmap.createBitmap(width * scale, height * scale, Bitmap.Config.ARGB_8888);
 			bounds.right = width;
 			bounds.bottom = height;
 			if (graphics != null) {
 				graphics.reset(0, 0, width, height);
-				graphics.getCanvas().drawBitmap(b, 0, 0, null);
+				graphics.getCanvas().drawBitmap(b, null,
+						new android.graphics.RectF(0, 0, b.getWidth() / (float) scale, b.getHeight() / (float) scale), null);
 			}
 		} else {
 			bounds.right = width;

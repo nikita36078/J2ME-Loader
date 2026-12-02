@@ -30,8 +30,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -48,9 +50,9 @@ import java.util.Locale;
 
 import ru.playsoftware.j2meloader.R;
 import ru.playsoftware.j2meloader.config.Config;
-import ru.playsoftware.j2meloader.config.ProfilesActivity;
 import ru.playsoftware.j2meloader.util.FileUtils;
 import ru.playsoftware.j2meloader.util.PickDirResultContract;
+import ru.playsoftware.j2meloader.util.Wallpaper;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
 	private static final String TAG = "SettingsFragment";
@@ -60,28 +62,77 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 			new PickDirResultContract(),
 			this::onPickDirResult);
 
+	private final ActivityResultLauncher<String> wallpaperLauncher = registerForActivityResult(
+			new ActivityResultContracts.GetContent(),
+			this::onWallpaperPicked);
+
+	private void onWallpaperPicked(Uri uri) {
+		if (uri == null) {
+			return;
+		}
+		boolean ok = Wallpaper.save(requireContext(), uri);
+		if (ok) {
+			ru.playsoftware.j2meloader.config.ProfileModel pm = ru.playsoftware.j2meloader.config.PhoneProfiles
+					.loadModel(ru.playsoftware.j2meloader.config.PhoneProfiles.active(requireContext()));
+			pm.wallpaper = "custom";
+			ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(pm);
+			requireActivity().recreate();
+		}
+		ru.playsoftware.j2meloader.util.ScreenToast.show(requireContext(), ok ? R.string.pref_wallpaper_saved : R.string.pref_wallpaper_failed);
+	}
+
+	@Override
+	public void onViewCreated(android.view.View view, Bundle savedInstanceState) {
+		super.onViewCreated(view, savedInstanceState);
+		SettingsStyler.apply(this);
+	}
+
 	@Override
 	public void onCreatePreferences(Bundle bundle, String s) {
 		addPreferencesFromResource(R.xml.preferences);
+		setupCommon();
+	}
+
+	/** Wires up the shared (non-phone) options: wallpaper, language, folder, backup. */
+	void setupCommon() {
+		Preference wp = findPreference("pref_wallpaper");
+		if (wp != null) wp.setOnPreferenceClickListener(preference -> {
+			wallpaperLauncher.launch("image/*");
+			return true;
+		});
+		Preference wpc = findPreference("pref_wallpaper_clear");
+		if (wpc != null) wpc.setOnPreferenceClickListener(preference -> {
+			Wallpaper.clear(requireContext());
+			ru.playsoftware.j2meloader.config.ProfileModel pm = ru.playsoftware.j2meloader.config.PhoneProfiles
+					.loadModel(ru.playsoftware.j2meloader.config.PhoneProfiles.active(requireContext()));
+			pm.wallpaper = "";
+			ru.playsoftware.j2meloader.config.PhoneProfiles.saveModel(pm);
+			requireActivity().recreate();
+			ru.playsoftware.j2meloader.util.ScreenToast.show(requireContext(), R.string.pref_wallpaper_removed);
+			return true;
+		});
 		initLanguages();
-		findPreference("pref_default_settings").setIntent(new Intent(requireActivity(), ProfilesActivity.class));
-		findPreference("pref_backup").setOnPreferenceClickListener(preference -> {
+		Preference bk = findPreference("pref_backup");
+		if (bk != null) bk.setOnPreferenceClickListener(preference -> {
 			Intent intent = new Intent(requireActivity(), BackupActivity.class);
 			startActivity(intent);
 			return true;
 		});
 		prefFolder = findPreference(PREF_EMULATOR_DIR);
-		prefFolder.setSummary(Config.getEmulatorDir());
-		prefFolder.setOnPreferenceClickListener(preference -> {
-			if (FileUtils.isExternalStorageLegacy()) {
-				openDirLauncher.launch(null);
-			} else {
-				openPicker();
-			}
-			return true;
-		});
+		if (prefFolder != null) {
+			prefFolder.setSummary(Config.getEmulatorDir());
+			prefFolder.setOnPreferenceClickListener(preference -> {
+				if (FileUtils.isExternalStorageLegacy()) {
+					openDirLauncher.launch(null);
+				} else {
+					openPicker();
+				}
+				return true;
+			});
+		}
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-			findPreference(PREF_ADD_CUTOUT_AREA).setVisible(true);
+			Preference cutout = findPreference(PREF_ADD_CUTOUT_AREA);
+			if (cutout != null) cutout.setVisible(true);
 		}
 	}
 
@@ -187,7 +238,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 					.show();
 			return;
 		}
-		getPreferenceManager().getSharedPreferences().edit()
+		androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
 				.putString(PREF_EMULATOR_DIR, path)
 				.apply();
 		prefFolder.setSummary(path);

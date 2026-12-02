@@ -53,7 +53,7 @@ public class ContextHolder {
 	private static Display display;
 	private static VirtualKeyboard vk;
 	private static WeakReference<MicroActivity> currentActivity;
-	private static VibrationController vibrationController;
+	private static Vibrator vibrator;
 	private static final ArrayList<ActivityResultListener> resultListeners = new ArrayList<>();
 	private static boolean vibrationEnabled;
 
@@ -84,6 +84,11 @@ public class ContextHolder {
 		return getDisplay().getHeight();
 	}
 
+	public static void resetForNewGame() {
+		vk = null;
+		resultListeners.clear();
+	}
+
 	public static void setCurrentActivity(MicroActivity activity) {
 		currentActivity = new WeakReference<>(activity);
 	}
@@ -99,8 +104,8 @@ public class ContextHolder {
 	}
 
 	public static void notifyOnActivityResult(int requestCode, int resultCode, Intent data) {
-		MicroActivity context = currentActivity.get();
-		context.setPauseSuppressed(false);
+		MicroActivity context = getActivity();
+		if (context != null) context.setPauseSuppressed(false);
 		for (ActivityResultListener listener : resultListeners) {
 			listener.onActivityResult(requestCode, resultCode, data);
 		}
@@ -200,34 +205,50 @@ public class ContextHolder {
 	}
 
 	public static MicroActivity getActivity() {
-		return currentActivity.get();
+		return currentActivity == null ? null : currentActivity.get();
 	}
 
 	public static boolean vibrate(int duration) {
 		if (!vibrationEnabled) {
 			return false;
 		}
-		if (vibrationController == null) {
-			vibrationController = new VibrationController(getAppContext());
+		if (vibrator == null) {
+			vibrator = (Vibrator) getAppContext().getSystemService(Context.VIBRATOR_SERVICE);
 		}
-		return vibrationController.vibrate(duration);
+		if (vibrator == null || !vibrator.hasVibrator()) {
+			return false;
+		}
+		if (duration > 0) {
+			vibrator.vibrate(duration);
+		} else if (duration < 0) {
+			throw new IllegalStateException();
+		} else {
+			vibrator.cancel();
+		}
+		return true;
 	}
 
 	public static void vibratePeriodically(int durationOn, int durationOff) {
 		if (!vibrationEnabled) {
 			return;
 		}
-		if (vibrationController == null) {
-			vibrationController = new VibrationController(getAppContext());
+		if (vibrator == null) {
+			vibrator = (Vibrator) getAppContext().getSystemService(Context.VIBRATOR_SERVICE);
 		}
-		vibrationController.vibratePeriodically(durationOn, durationOff);
+		if (vibrator == null || !vibrator.hasVibrator()) {
+			return;
+		}
+		vibrator.vibrate(new long[]{0, durationOn, durationOff}, 1);
 	}
 
 	public static void vibrateKey(int duration) {
-		if (vibrationController == null) {
-			vibrationController = new VibrationController(getAppContext());
+		if (vibrator == null) {
+			vibrator = (Vibrator) getAppContext().getSystemService(Context.VIBRATOR_SERVICE);
 		}
-		vibrationController.vibrate(duration);
+		if (vibrator == null || !vibrator.hasVibrator()) {
+			return;
+		}
+		vibrator.vibrate(duration);
 	}
 
 	public static void setVibration(boolean vibrationEnabled) {

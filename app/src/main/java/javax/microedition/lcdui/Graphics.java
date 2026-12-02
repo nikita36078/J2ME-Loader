@@ -75,13 +75,20 @@ public class Graphics implements
 	Graphics(Image image) {
 		this.image = image;
 		canvas = new Canvas(image.getBitmap());
+		if (image.getScale() > 1) {
+			canvas.scale(image.getScale(), image.getScale());
+			drawPaint.setAntiAlias(true);
+			fillPaint.setAntiAlias(true);
+		}
 		canvas.save();
 		canvas.clipRect(image.getBounds());
 		canvas.getClipBounds(clip);
 		drawPaint.setStyle(Paint.Style.STROKE);
 		fillPaint.setStyle(Paint.Style.FILL);
-		drawPaint.setAntiAlias(false);
-		fillPaint.setAntiAlias(false);
+		if (image.getScale() <= 1) {
+			drawPaint.setAntiAlias(false);
+			fillPaint.setAntiAlias(false);
+		}
 	}
 
 	public void reset(float cl, float ct, float cr, float cb) {
@@ -96,8 +103,19 @@ public class Graphics implements
 		translateY = 0;
 	}
 
+	/** Bitmap pixels per game pixel of this surface (1 unless HD is on). */
+	public int getScale() {
+		return image.getScale();
+	}
+
 	public Canvas getCanvas() {
 		return canvas;
+	}
+
+	/** Smoothed version of a sprite for HD canvases, else null. */
+	private Bitmap hdOf(Image src) {
+		int sc = image.getScale();
+		return sc > 1 ? src.hdBitmap(sc) : null;
 	}
 
 	public void fillPolygon(int[] xPoints, int xOffset, int[] yPoints, int yOffset, int nPoints) {
@@ -379,6 +397,11 @@ public class Graphics implements
 			ly = y;
 		}
 
+		Bitmap hd = hdOf(image);
+		if (hd != null) {
+			canvas.drawBitmap(hd, null, new RectF(lx, ly, lx + image.getWidth(), ly + image.getHeight()), null);
+			return;
+		}
 		canvas.drawBitmap(image.getBitmap(), lx, ly, null);
 	}
 
@@ -415,7 +438,14 @@ public class Graphics implements
 		RectF dstR = rectF;
 		float dx;
 		float dy;
-		srcR.set(x_src, y_src, x_src + width, y_src + height);
+		Bitmap srcBmp = image.getBitmap();
+		Bitmap hd = hdOf(image);
+		int hs = 1;
+		if (hd != null) {
+			srcBmp = hd;
+			hs = this.image.getScale();
+		}
+		srcR.set(x_src * hs, y_src * hs, (x_src + width) * hs, (y_src + height) * hs);
 
 		Matrix matrix = new Matrix();
 		switch (transform) {
@@ -436,7 +466,7 @@ public class Graphics implements
 				}
 
 				dstR.set(dx, dy, dx + width, dy + height);
-				canvas.drawBitmap(image.getBitmap(), srcR, dstR, null);
+				canvas.drawBitmap(srcBmp, srcR, dstR, null);
 				return;
 			}
 			case TRANS_ROT90:
@@ -491,7 +521,7 @@ public class Graphics implements
 		canvas.save();
 		canvas.concat(matrix);
 		try {
-			canvas.drawBitmap(image.getBitmap(), srcR, dstR, null);
+			canvas.drawBitmap(srcBmp, srcR, dstR, null);
 		} finally {
 			canvas.restore();
 		}
@@ -540,8 +570,18 @@ public class Graphics implements
 	public void copyArea(int x_src, int y_src, int width, int height,
 						 int x_dest, int y_dest, int anchor) {
 		if (width <= 0 || height <= 0) return;
-		final int[] pixels = new int[width * height];
-		image.getBitmap().getPixels(pixels, 0, width, x_src, y_src, width, height);
+		final int sc = image.getScale();
+		Bitmap hdPart = null;
+		final int[] pixels = sc > 1 ? null : new int[width * height];
+		if (sc > 1) {
+			Bitmap hb = image.getBitmap();
+			int px = Math.max(0, x_src * sc), py = Math.max(0, y_src * sc);
+			int pw = Math.min(width * sc, hb.getWidth() - px), ph = Math.min(height * sc, hb.getHeight() - py);
+			if (pw <= 0 || ph <= 0) return;
+			hdPart = Bitmap.createBitmap(hb, px, py, pw, ph);
+		} else {
+			image.getBitmap().getPixels(pixels, 0, width, x_src, y_src, width, height);
+		}
 		float dx;
 		if ((anchor & Graphics.RIGHT) != 0) {
 			dx = x_dest - width;
@@ -558,24 +598,45 @@ public class Graphics implements
 		} else {
 			dy = y_dest;
 		}
+		if (hdPart != null) {
+			canvas.drawBitmap(hdPart, null, new RectF(dx, dy, dx + width, dy + height), null);
+			hdPart.recycle();
+			return;
+		}
 		canvas.drawBitmap(pixels, 0, width, dx, dy, width, height, false, null);
 	}
 
 	public void getPixels(int[] pixels, int offset, int stride,
 						  int x, int y, int width, int height) {
 		Bitmap b = image.getBitmap();
-		int w = Math.min(width, b.getWidth() - x);
-		int h = Math.min(height, b.getHeight() - y);
+		int sc = image.getScale();
+		int w = Math.min(width, b.getWidth() / sc - x);
+		int h = Math.min(height, b.getHeight() / sc - y);
+		if (sc > 1) {
+			image.getRGB(pixels, offset, stride, x, y, w, h);
+			return;
+		}
 		b.getPixels(pixels, offset, stride, x, y, w, h);
 	}
 
+	/** Bitmap as used by libraries written for native-size surfaces; flags the game as HD-incompatible. */
 	public Bitmap getBitmap() {
+		if (image.getScale() > 1) Canvas_reportHdUnsafe();
+		return image.getBitmap();
+	}
+
+	private static void Canvas_reportHdUnsafe() {
+		javax.microedition.lcdui.Canvas.reportHdUnsafe();
+	}
+
+	/** Raw (possibly HD-sized) bitmap for code that handles the scale itself. */
+	public Bitmap getRawBitmap() {
 		return image.getBitmap();
 	}
 
 	void flush(Image image, int x, int y, int width, int height) {
 		rect.set(x, y, x + width, y + height);
-		canvas.drawBitmap(image.getBitmap(), rect, rect, null);
+		canvas.drawBitmap(image.getBitmap(), image.pixelRect(rect), rect, null);
 	}
 
 	@Override

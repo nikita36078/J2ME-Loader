@@ -47,6 +47,10 @@ public class SoftNotificationImpl extends SoftNotification {
 	@SuppressLint("StaticFieldLeak")
 	private static MicroActivity activity;
 
+	public static void resetForNewGame() {
+		activity = null;
+	}
+
 	private SoftNotificationListener[] listeners;
 	private String groupText;
 	private String text;

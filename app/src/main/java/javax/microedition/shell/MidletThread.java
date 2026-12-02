@@ -20,7 +20,6 @@ package javax.microedition.shell;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Message;
-import android.os.Process;
 import android.util.Log;
 
 import javax.microedition.lcdui.Canvas;
@@ -48,6 +47,15 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 	private static final int DESTROYED = 3;
 	public static String[] startAfterDestroy;
 	private static MidletThread instance;
+	private static boolean cleaned = true;
+	private static long endedAt;
+
+	/** True for a few seconds after a game closed: late callbacks of that game must not crash the emulator. */
+	public static boolean recentlyEnded() {
+		return cleaned && System.currentTimeMillis() - endedAt < 15000;
+	}
+	private static java.util.Set<Thread> baseline = new java.util.HashSet<>();
+	private static Thread.UncaughtExceptionHandler appHandler;
 	private final MicroLoader microLoader;
 	private final String mainClass;
 	private MIDlet midlet;
@@ -64,11 +72,101 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 	}
 
 	static void create(MicroLoader microLoader, String mainClass) {
+		synchronized (MidletThread.class) {
+			cleaned = false;
+			baseline = new java.util.HashSet<>(Thread.getAllStackTraces().keySet());
+			if (appHandler == null) {
+				appHandler = Thread.getDefaultUncaughtExceptionHandler();
+			}
+			final Thread.UncaughtExceptionHandler app = appHandler;
+			// a crash in a game thread ends only that game, never the emulator
+			Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+				if (cleaned) {
+					Log.w(TAG, "Late error of a closed game in " + t, e);
+					return;
+				}
+				if (t == android.os.Looper.getMainLooper().getThread() && app != null) {
+					app.uncaughtException(t, e);
+					return;
+				}
+				Log.e(TAG, "Game crashed in " + t, e);
+				MicroActivity a = ContextHolder.getActivity();
+				if (a != null) {
+					a.runOnUiThread(() -> a.showErrorDialog(String.valueOf(e)));
+				} else {
+					cleanup();
+				}
+			});
+		}
 		instance = new MidletThread(microLoader, mainClass);
 	}
 
+	/** Frees everything the finished game left behind so the next game starts clean in the same process. */
+	static synchronized void cleanup() {
+		if (cleaned) {
+			return;
+		}
+		cleaned = true;
+		endedAt = System.currentTimeMillis();
+		if (appHandler != null) {
+			Thread.setDefaultUncaughtExceptionHandler(appHandler);
+		}
+		MidletThread t = instance;
+		instance = null;
+		if (t != null) {
+			t.handler.removeCallbacksAndMessages(null);
+			t.quit();
+		}
+		try {
+			javax.microedition.media.PlayerRegistry.closeAll();
+		} catch (Throwable ignored) {
+		}
+		try {
+			javax.microedition.m3g.Graphics3D.resetForNewGame();
+		} catch (Throwable ignored) {
+		}
+		try {
+			ru.woesss.j2me.micro3d.Micro3DReset.run();
+		} catch (Throwable ignored) {
+		}
+		try {
+			javax.microedition.lcdui.Display.resetForNewGame();
+		} catch (Throwable ignored) {
+		}
+		try {
+			com.nokia.mid.ui.SoftNotificationImpl.resetForNewGame();
+		} catch (Throwable ignored) {
+		}
+		// stop threads the game started: interrupt them, and lower the priority of any that ignore it
+		for (Thread th : Thread.getAllStackTraces().keySet()) {
+			if (th == Thread.currentThread() || baseline.contains(th) || !th.isAlive()) {
+				continue;
+			}
+			boolean game = false;
+			for (StackTraceElement el : th.getStackTrace()) {
+				String c = el.getClassName();
+				if (!(c.startsWith("java.") || c.startsWith("android.") || c.startsWith("javax.microedition.")
+						|| c.startsWith("ru.") || c.startsWith("com.android.") || c.startsWith("dalvik.")
+						|| c.startsWith("libcore.") || c.startsWith("jdk.") || c.startsWith("kotlin")
+						|| c.startsWith("com.nokia.") || c.startsWith("com.siemens.") || c.startsWith("com.mot")
+						|| c.startsWith("org.") || c.startsWith("okhttp"))) {
+					game = true;
+					break;
+				}
+			}
+			if (game) {
+				try {
+					th.interrupt();
+					th.setPriority(Thread.MIN_PRIORITY);
+				} catch (Throwable ignored) {
+				}
+			}
+		}
+		ContextHolder.resetForNewGame();
+		System.gc();
+	}
+
 	public static void notifyDestroyed() {
-		Thread.setDefaultUncaughtExceptionHandler(uncaughtExceptionHandler);
 		if (instance != null) {
 			instance.state = DESTROYED;
 		}
@@ -76,14 +174,16 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 		if (activity != null) {
 			activity.finish();
 		}
-		if (startAfterDestroy != null) {
-			Config.startApp(ContextHolder.getActivity(), startAfterDestroy[0], startAfterDestroy[1], false, startAfterDestroy[2]);
+		String[] next = startAfterDestroy;
+		startAfterDestroy = null;
+		cleanup();
+		if (next != null && activity != null) {
+			Config.startApp(activity, next[0], next[1], false, next[2]);
 		}
-		Process.killProcess(Process.myPid());
 	}
 
 	public static void notifyPaused() {
-		instance.state = PAUSED;
+		if (instance != null) instance.state = PAUSED;
 	}
 
 	static void pauseApp() {
@@ -98,14 +198,23 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 	}
 
 	static void destroyApp() {
-		Thread.setDefaultUncaughtExceptionHandler(uncaughtExceptionHandler);
+		if (cleaned) {
+			return;
+		}
 		new Thread(() -> {
 			try {
-				Thread.sleep(1000);
+				Thread.sleep(1500);
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
-			Process.killProcess(Process.myPid());
+			if (!cleaned) {
+				// the game did not exit by itself: close it anyway
+				MicroActivity a = ContextHolder.getActivity();
+				if (a != null) {
+					a.finish();
+				}
+				cleanup();
+			}
 		}, "ForceDestroyTimer").start();
 		MicroActivity activity = ContextHolder.getActivity();
 		if (activity != null) {

@@ -76,6 +76,11 @@ public class Display {
 	private Display() {
 	}
 
+	public static void resetForNewGame() {
+		instance = null;
+		queue.clear();
+	}
+
 	public static void initDisplay() {
 		instance = null;
 	}

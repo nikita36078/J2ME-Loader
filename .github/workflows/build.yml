@@ -1,0 +1,62 @@
+name: Build arigatoMe APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865"
+
+      - name: Fetch TinySoundFont
+        run: |
+          rm -rf app/src/main/cpp/mmapi_tsf/TinySoundFont
+          git clone https://github.com/schellingb/TinySoundFont.git app/src/main/cpp/mmapi_tsf/TinySoundFont
+          git -C app/src/main/cpp/mmapi_tsf/TinySoundFont checkout 92a8f0e9fe3c98358be7d8564db21fc4b1142d04
+
+      # The signing key is kept in the Actions cache, so every build is signed with the
+      # same key and a new APK installs over the old one without uninstalling.
+      - name: Restore signing key
+        id: key
+        uses: actions/cache@v4
+        with:
+          path: arigatome.jks
+          key: arigatome-signing-key-v1
+
+      - name: Create signing key (first time only)
+        if: steps.key.outputs.cache-hit != 'true'
+        run: |
+          keytool -genkeypair -keystore "$GITHUB_WORKSPACE/arigatome.jks" \
+            -alias arigatome -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass arigatome123 -keypass arigatome123 \
+            -dname "CN=arigatoMe"
+
+      - name: Write keystore.properties
+        run: |
+          printf 'keyAlias=arigatome\nkeyPassword=arigatome123\nstoreFile=%s/arigatome.jks\nstorePassword=arigatome123\n' "$GITHUB_WORKSPACE" > keystore.properties
+
+      # Unit tests (streak rules etc.). They report problems but never block the APK.
+      - name: Run unit tests
+        continue-on-error: true
+        run: bash ./gradlew --no-daemon testOpenDebugUnitTest
+
+      - name: Build release APK
+        run: bash ./gradlew --no-daemon assembleOpenRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arigatoMe-apk
+          path: app/build/outputs/apk/open/release/*.apk

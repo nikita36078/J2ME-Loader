@@ -195,9 +195,10 @@ public class Font {
 			small = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, small, metrics);
 			large = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, large, metrics);
 		}
-		sizes[0] = medium;
-		sizes[1] = small;
-		sizes[2] = large;
+		final float fs = javax.microedition.util.GameFx.fontScale;
+		sizes[0] = medium * fs;
+		sizes[1] = small * fs;
+		sizes[2] = large * fs;
 
 		Arrays.fill(fonts, null);
 	}

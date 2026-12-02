@@ -102,6 +102,14 @@ public class Graphics3D {
 	//------------------------------------------------------------------
 	// Constructor(s)
 	//------------------------------------------------------------------
+	public static void resetForNewGame() {
+		try {
+			Interface.shutdown();
+		} catch (Throwable ignored) {
+		}
+		s_instance = null;
+	}
+
 	public static final Graphics3D getInstance() {
 
 		if (s_instance == null) {

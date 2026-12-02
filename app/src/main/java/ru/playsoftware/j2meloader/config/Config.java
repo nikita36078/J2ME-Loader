@@ -81,7 +81,7 @@ public class Config {
 			appName = context.getString(R.string.app_name);
 		}
 		SCREENSHOTS_DIR = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-				+ "/" + appName;
+				+ "/ArigatoMe";
 		SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
 		String path = FileUtils.isExternalStorageLegacy() ?
 				preferences.getString(PREF_EMULATOR_DIR, null) :
@@ -139,20 +139,47 @@ public class Config {
 
 	public static void startApp(Context context, String name, String path, boolean showSettings, String arguments) {
 		File appDir = new File(path);
+		try {
+			androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit()
+					.putLong("lp_" + (name == null ? "" : name).replace(' ', '_'), System.currentTimeMillis()).apply();
+		} catch (Throwable ignored) {
+		}
+		String warn = ru.playsoftware.j2meloader.util.Preflight.check(appDir);
+		if (warn != null) {
+			android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+			String wk = "warned_" + appDir.getName();
+			boolean missing = warn.contains("missing");
+			if (missing || !sp.getBoolean(wk, false)) {
+				ru.playsoftware.j2meloader.util.ScreenToast.show(context, warn);
+				if (!missing) sp.edit().putBoolean(wk, true).apply();
+			}
+			if (missing) return;
+		}
+		// one game per phone: the same game just comes back to the front, another one has to wait until the phone is off
+		String phone = PhoneProfiles.active(context).getName();
+		int slot = ru.playsoftware.j2meloader.util.PhoneStates.slotOf(context, phone);
+		String running = ru.playsoftware.j2meloader.util.PhoneStates.game(context, phone);
+		if (running != null && !(context instanceof javax.microedition.shell.MicroActivity)) {
+			if (running.equals(name) && ru.playsoftware.j2meloader.util.PhoneStates.bringToFront(context, phone)) return;
+			if (!running.equals(name)) {
+				ru.playsoftware.j2meloader.util.ScreenToast.show(context, running + " is still running on this phone. Turn the phone off in Phones first.");
+				return;
+			}
+		}
 		String workDir = appDir.getParentFile().getParent();
-		File file = new File(workDir + Config.MIDLET_CONFIGS_DIR + appDir.getName());
-		if (showSettings || !file.exists()) {
-			Intent intent = new Intent(ACTION_EDIT, Uri.parse(path),
-					context, ConfigActivity.class);
-			intent.putExtra(KEY_MIDLET_NAME, name);
-			intent.putExtra(KEY_START_ARGUMENTS, arguments);
-			context.startActivity(intent);
-		} else {
-			Intent intent = new Intent(Intent.ACTION_DEFAULT, Uri.parse(path),
-					context, MicroActivity.class);
-			intent.putExtra(KEY_MIDLET_NAME, name);
-			intent.putExtra(KEY_START_ARGUMENTS, arguments);
-			context.startActivity(intent);
+		File configDir = new File(workDir + Config.MIDLET_CONFIGS_DIR + appDir.getName());
+		// Every game uses the shared phone settings; there is no per-game settings screen.
+		PhoneProfiles.applyTo(context, configDir, appDir.getName());
+		// every phone plays in its own process (slot), so several phones can run games at the same time
+		Intent intent = new Intent(Intent.ACTION_DEFAULT, Uri.parse(path),
+				context, ru.playsoftware.j2meloader.util.PhoneStates.activityFor(slot));
+		intent.putExtra("phone_name", phone);
+		intent.putExtra(KEY_MIDLET_NAME, name);
+		intent.putExtra(KEY_START_ARGUMENTS, arguments);
+		if (!(context instanceof android.app.Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+		context.startActivity(intent);
+		if (context instanceof android.app.Activity) {
+			((android.app.Activity) context).overridePendingTransition(0, 0);
 		}
 	}
 

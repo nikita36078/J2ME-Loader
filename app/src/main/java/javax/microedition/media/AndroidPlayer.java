@@ -26,9 +26,12 @@ public class AndroidPlayer extends MediaPlayer {
 	private float leftVolume, rightVolume;
 	private int timePos;
 	private boolean looping;
+	/** True while this phone is behind another one: games keep running but make no sound. */
+	static volatile boolean muted;
 
 	public AndroidPlayer() {
 		super();
+		PlayerRegistry.add(this);
 		this.leftVolume = 1.0f;
 		this.rightVolume = 1.0f;
 	}
@@ -74,11 +77,20 @@ public class AndroidPlayer extends MediaPlayer {
 
 	@Override
 	public void setVolume(float leftVolume, float rightVolume) {
-		if (loaded) {
-			super.setVolume(leftVolume, rightVolume);
-		}
 		this.leftVolume = leftVolume;
 		this.rightVolume = rightVolume;
+		if (loaded) {
+			super.setVolume(muted ? 0f : leftVolume, muted ? 0f : rightVolume);
+		}
+	}
+
+	/** Re-applies the volume after the mute flag changed. */
+	void refreshVolume() {
+		if (!loaded) return;
+		try {
+			super.setVolume(muted ? 0f : leftVolume, muted ? 0f : rightVolume);
+		} catch (Throwable ignored) {
+		}
 	}
 
 	@Override
@@ -101,7 +113,15 @@ public class AndroidPlayer extends MediaPlayer {
 			try {
 				super.setDataSource(path);
 				super.prepare();
-				super.setVolume(leftVolume, rightVolume);
+				super.setVolume(muted ? 0f : leftVolume, muted ? 0f : rightVolume);
+				if (javax.microedition.util.GameFx.boostMb > 0) {
+					try {
+						android.media.audiofx.LoudnessEnhancer le = new android.media.audiofx.LoudnessEnhancer(getAudioSessionId());
+						le.setTargetGain(javax.microedition.util.GameFx.boostMb);
+						le.setEnabled(true);
+					} catch (Throwable ignored) {
+					}
+				}
 				super.setLooping(looping);
 				super.seekTo(timePos);
 			} catch (IOException e) {

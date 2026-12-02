@@ -1,0 +1,4 @@
+# ArigatoMe game store catalogue. One game per line:
+# file.jar|Title|Category|Author|Licence|Size in KB
+# Only add games that may be shared (open source, public domain, or with the author's permission).
+# Put the .jar next to this file in the store folder of the repo.

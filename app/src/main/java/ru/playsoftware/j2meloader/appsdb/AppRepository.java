@@ -124,6 +124,10 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 		return appItemDao.get(name, vendor);
 	}
 
+	public java.util.List<AppItem> getAllNamed(String name, String vendor) {
+		return appItemDao.getAllNamed(name, vendor);
+	}
+
 	public AppItem get(int id) {
 		return appItemDao.get(id);
 	}

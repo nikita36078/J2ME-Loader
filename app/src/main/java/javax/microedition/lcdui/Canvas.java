@@ -53,6 +53,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 import javax.microedition.khronos.egl.EGLConfig;
@@ -131,9 +132,35 @@ public abstract class Canvas extends Displayable {
 	private static int fpsLimit;
 	private static boolean screenshotRawMode;
 	private static int scaleType;
+	private static int hdScale = 1;
+	private static String hdKey;
+
+	public static void setHdKey(String k) {
+		hdKey = k;
+	}
+
+	/** A library wrote straight into the HD bitmap: remember to keep HD off for this game next time. */
+	public static void reportHdUnsafe() {
+		String k = hdKey;
+		if (k == null) return;
+		hdKey = null;
+		try {
+			ru.playsoftware.j2meloader.home.PadPrefs.get(ContextHolder.getAppContext()).edit()
+					.putBoolean("hd_block_" + k, true).apply();
+		} catch (Exception ignored) {
+		}
+	}
+
+	/** HD resolution multiplier for the back buffer (1 = off). Read when the buffers are created. */
+	public static void setHdScale(int s) {
+		hdScale = Math.max(1, Math.min(4, s));
+	}
 	private static int screenGravity;
 
 	private final Object bufferLock = new Object();
+	/** When true the game keeps running with its screen hidden: no hide/show notifications on surface loss. */
+	public static volatile boolean keepRunning;
+	private boolean shownNotified;
 	private final Object surfaceLock = new Object();
 	private final PaintEvent paintEvent = new PaintEvent();
 	private final SoftBar softBar = new SoftBar();
@@ -160,7 +187,6 @@ public abstract class Canvas extends Displayable {
 	private FpsCounter fpsCounter;
 	private boolean skipLeftSoft;
 	private boolean skipRightSoft;
-	private int gamepadAxisMask;
 	private int[][] lastPointerPos = new int[20][2];
 
 	protected Canvas() {
@@ -189,6 +215,10 @@ public abstract class Canvas extends Displayable {
 		Canvas.screenGravity = screenGravity;
 		Canvas.scaleType = scaleType;
 		Canvas.scaleRatio = scaleRatio;
+	}
+
+	public static void setScaleType(int type) {
+		scaleType = type;
 	}
 
 	public static void setBackgroundColor(int color) {
@@ -287,65 +317,6 @@ public abstract class Canvas extends Displayable {
 				KeyMapper.convertKeyCode(keyCode)));
 	}
 
-	public boolean handleGamepadMotionEvent(MotionEvent event) {
-		if (!KeyMapper.isGamepadEvent(event)) {
-			return false;
-		}
-		int action = event.getActionMasked();
-		if (action == MotionEvent.ACTION_CANCEL) {
-			setGamepadAxisMask(0);
-			return true;
-		}
-		if (action != MotionEvent.ACTION_MOVE) {
-			return false;
-		}
-		return setGamepadAxisMask(KeyMapper.getRightStickMask(event) |
-				KeyMapper.getTriggerMask(event));
-	}
-
-	private boolean setGamepadAxisMask(int mask) {
-		int changed = gamepadAxisMask ^ mask;
-		gamepadAxisMask = mask;
-		if (changed == 0) {
-			return false;
-		}
-		if ((changed & KeyMapper.STICK_UP) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_UP, (mask & KeyMapper.STICK_UP) != 0);
-		}
-		if ((changed & KeyMapper.STICK_DOWN) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_DOWN, (mask & KeyMapper.STICK_DOWN) != 0);
-		}
-		if ((changed & KeyMapper.STICK_LEFT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_LEFT, (mask & KeyMapper.STICK_LEFT) != 0);
-		}
-		if ((changed & KeyMapper.STICK_RIGHT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_RIGHT, (mask & KeyMapper.STICK_RIGHT) != 0);
-		}
-		if ((changed & KeyMapper.TRIGGER_LEFT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_LEFT_TRIGGER, (mask & KeyMapper.TRIGGER_LEFT) != 0);
-		}
-		if ((changed & KeyMapper.TRIGGER_RIGHT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_TRIGGER, (mask & KeyMapper.TRIGGER_RIGHT) != 0);
-		}
-		return true;
-	}
-
-	private void postGamepadKey(int androidKeyCode, boolean pressed) {
-		int keyCode = KeyMapper.convertAndroidKeyCode(androidKeyCode);
-		if (keyCode == 0) {
-			return;
-		}
-		if (pressed) {
-			if (overlay == null || !overlay.keyPressed(keyCode)) {
-				postKeyPressed(keyCode);
-			}
-		} else {
-			if (overlay == null || !overlay.keyReleased(keyCode)) {
-				postKeyReleased(keyCode);
-			}
-		}
-	}
-
 	public void doShowNotify() {
 		visible = true;
 		showNotify();
@@ -379,7 +350,8 @@ public abstract class Canvas extends Displayable {
 			if (screenshotRawMode) {
 				synchronized (bufferLock) {
 					bitmap = Bitmap.createBitmap(offscreenCopy.getBitmap(), 0, 0,
-							offscreenCopy.getWidth(), offscreenCopy.getHeight());
+							offscreenCopy.getWidth() * offscreenCopy.getScale(),
+							offscreenCopy.getHeight() * offscreenCopy.getScale());
 				}
 			} else {
 				bitmap = Bitmap.createBitmap(onWidth, onHeight, Bitmap.Config.ARGB_8888);
@@ -477,6 +449,25 @@ public abstract class Canvas extends Displayable {
 					scaleRatio = 100;
 				}
 				break;
+			case 3: {
+				// whole-number scaling keeps pixels sharp
+				int k = Math.min(displayWidth / width, scaledDisplayHeight / height);
+				if (k < 1) {
+					onWidth = displayWidth;
+					onHeight = height * displayWidth / width;
+					if (onHeight > scaledDisplayHeight) {
+						onHeight = scaledDisplayHeight;
+						onWidth = width * scaledDisplayHeight / height;
+					}
+				} else {
+					onWidth = width * k;
+					onHeight = height * k;
+				}
+				if (scaleRatio > 100) {
+					scaleRatio = 100;
+				}
+				break;
+			}
 			case 2:
 				// scaling without preserving the aspect ratio:
 				// just stretch the picture to full screen
@@ -536,8 +527,13 @@ public abstract class Canvas extends Displayable {
 
 		synchronized (bufferLock) {
 			if (offscreen == null) {
-				offscreen = Image.createImage(width, maxHeight, 0);
-				offscreenCopy = Image.createImage(width, maxHeight, 0);
+				if (hdScale > 1) {
+					offscreen = Image.createScaled(width, maxHeight, hdScale);
+					offscreenCopy = Image.createScaled(width, maxHeight, hdScale);
+				} else {
+					offscreen = Image.createImage(width, maxHeight, 0);
+					offscreenCopy = Image.createImage(width, maxHeight, 0);
+				}
 			}
 			if (offscreen.getWidth() != width || offscreen.getHeight() != height) {
 				offscreen.setSize(width, height);
@@ -553,8 +549,8 @@ public abstract class Canvas extends Displayable {
 			float gt = 1.0f - 2.0f * virtualScreen.top / displayHeight;
 			float gr = 2.0f * virtualScreen.right / displayWidth - 1.0f;
 			float gb = 1.0f - 2.0f * virtualScreen.bottom / displayHeight;
-			float th = (float) height / offscreen.getBitmap().getHeight();
-			float tw = (float) width / offscreen.getBitmap().getWidth();
+			float th = (float) height * offscreen.getScale() / offscreen.getBitmap().getHeight();
+			float tw = (float) width * offscreen.getScale() / offscreen.getBitmap().getWidth();
 			renderer.updateSize(gl, gt, gr, gb, th, tw);
 		}
 		repaintInternal();
@@ -604,7 +600,6 @@ public abstract class Canvas extends Displayable {
 			innerView.getHolder().addCallback(callback);
 			innerView.setOnTouchListener(callback);
 			innerView.setOnKeyListener(callback);
-			innerView.setOnGenericMotionListener(callback);
 			innerView.setFocusableInTouchMode(true);
 			layout.addView(innerView);
 			innerView.requestFocus();
@@ -717,15 +712,24 @@ public abstract class Canvas extends Displayable {
 		requestFlushToScreen();
 	}
 
+	/** Holds the game to its frame limit without drifting: each frame is timed from the planned moment, not from when it woke up. */
 	private void limitFps() {
-		if (fpsLimit <= 0) return;
-		try {
-			long millis = (1000 / fpsLimit) - (System.currentTimeMillis() - lastFrameTime);
-			if (millis > 0) Thread.sleep(millis);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
+		final int lim = javax.microedition.util.GameFx.fps > 0 ? javax.microedition.util.GameFx.fps : fpsLimit;
+		if (lim <= 0) return;
+		final long interval = 1000 / lim;
+		final long target = lastFrameTime + interval;
+		final long wait = target - System.currentTimeMillis();
+		if (wait > 0) {
+			try {
+				Thread.sleep(wait);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+			lastFrameTime = target;
+		} else {
+			// running late: start again from now instead of rushing to catch up
+			lastFrameTime = System.currentTimeMillis();
 		}
-		lastFrameTime = System.currentTimeMillis();
 	}
 
 	@SuppressLint("NewApi")
@@ -1057,8 +1061,7 @@ public abstract class Canvas extends Displayable {
 		}
 	}
 
-	private class ViewCallbacks implements View.OnTouchListener, SurfaceHolder.Callback,
-			View.OnKeyListener, View.OnGenericMotionListener {
+	private class ViewCallbacks implements View.OnTouchListener, SurfaceHolder.Callback, View.OnKeyListener {
 		private final View mView;
 		OverlayView overlayView;
 
@@ -1242,11 +1245,6 @@ public abstract class Canvas extends Displayable {
 		}
 
 		@Override
-		public boolean onGenericMotion(View view, MotionEvent motionEvent) {
-			return handleGamepadMotionEvent(motionEvent);
-		}
-
-		@Override
 		public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int newWidth, int newHeight) {
 			if (displayWidth > displayHeight) {
 				if (newWidth < newHeight) {
@@ -1273,7 +1271,10 @@ public abstract class Canvas extends Displayable {
 				renderer.start();
 			}
 			surface = holder.getSurface();
-			Display.postEvent(CanvasEvent.getInstance(Canvas.this, CanvasEvent.SHOW_NOTIFY));
+			if (!keepRunning || !shownNotified) {
+				shownNotified = true;
+				Display.postEvent(CanvasEvent.getInstance(Canvas.this, CanvasEvent.SHOW_NOTIFY));
+			}
 			repaintInternal();
 			if (showFps) {
 				fpsCounter = new FpsCounter(overlayView);
@@ -1295,7 +1296,10 @@ public abstract class Canvas extends Displayable {
 			synchronized (surfaceLock) {
 				surface = null;
 			}
-			Display.postEvent(CanvasEvent.getInstance(Canvas.this, CanvasEvent.HIDE_NOTIFY));
+			if (!keepRunning) {
+				shownNotified = false;
+				Display.postEvent(CanvasEvent.getInstance(Canvas.this, CanvasEvent.HIDE_NOTIFY));
+			}
 			if (fpsCounter != null) {
 				fpsCounter.stop();
 				overlayView.removeLayer(fpsCounter);

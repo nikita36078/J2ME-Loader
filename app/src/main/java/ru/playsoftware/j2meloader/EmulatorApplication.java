@@ -55,6 +55,35 @@ public class EmulatorApplication extends Application {
 			setNightMode(sharedPreferences.getString(Constants.PREF_THEME, null));
 		}
 	};
+	@Override
+	public void onCreate() {
+		super.onCreate();
+		ru.playsoftware.j2meloader.util.Migrations.run(this);
+		// write every crash to a text file so it can be sent for a fix
+		final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+		Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+			try {
+				java.io.StringWriter sw = new java.io.StringWriter();
+				e.printStackTrace(new java.io.PrintWriter(sw));
+				String txt = new java.util.Date() + "\n" + sw;
+				java.io.File f = new java.io.File(getFilesDir(), "crash.log");
+				try (java.io.FileOutputStream o = new java.io.FileOutputStream(f, true)) {
+					o.write((txt + "\n").getBytes("UTF-8"));
+				}
+				try {
+					java.io.File r = new java.io.File(ru.playsoftware.j2meloader.util.PhoneStore.dir(
+							ru.playsoftware.j2meloader.util.PhoneStore.RECEIVED), "arigatome-crash.txt");
+					try (java.io.FileOutputStream o = new java.io.FileOutputStream(r, true)) {
+						o.write((txt + "\n").getBytes("UTF-8"));
+					}
+				} catch (Throwable ignored) {
+				}
+			} catch (Throwable ignored) {
+			}
+			if (prev != null) prev.uncaughtException(t, e);
+		});
+	}
+
 	public static EmulatorApplication getInstance() {
 		return instance;
 	}
@@ -63,6 +92,10 @@ public class EmulatorApplication extends Application {
 	@Override
 	protected void attachBaseContext(Context base) {
 		super.attachBaseContext(base);
+		try {
+			ru.playsoftware.j2meloader.applist.AppItem.iconDir = new java.io.File(base.getFilesDir(), "game_icons");
+		} catch (Throwable ignored) {
+		}
 		instance = this;
 
 		ACRA.init(this, new CoreConfigurationBuilder()
@@ -77,12 +110,47 @@ public class EmulatorApplication extends Application {
 						.withEnabled(true)
 						.build()
 				));
-		boolean enabled = isSignatureValid() && !BuildConfig.FLAVOR.equals("dev");
+		boolean enabled = false; // arigatoMe is offline: crash reports are never sent
 		ACRA.getErrorReporter().setEnabled(enabled);
 		SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
 		sp.registerOnSharedPreferenceChangeListener(themeListener);
 		setNightMode(sp.getString(Constants.PREF_THEME, null));
 		AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
+		final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
+		Thread.setDefaultUncaughtExceptionHandler((th, ex) -> {
+			try {
+				java.io.StringWriter sw = new java.io.StringWriter();
+				ex.printStackTrace(new java.io.PrintWriter(sw));
+				try (java.io.FileWriter fw = new java.io.FileWriter(new java.io.File(getFilesDir(), "last_crash.txt"))) {
+					fw.write(sw.toString());
+				}
+			} catch (Throwable ignored) {
+			}
+			if (prevHandler != null) prevHandler.uncaughtException(th, ex);
+		});
+		try {
+			if (new java.io.File(getFilesDir(), "last_crash.txt").exists()) {
+				// the last run crashed: start without a theme so the app opens again
+				sp.edit().remove("nth_id").apply();
+			}
+			ru.playsoftware.j2meloader.util.NthTheme.loadActive(this);
+		} catch (Throwable ignored) {
+		}
+		// a game that has just closed may still fire late callbacks on the UI thread: never let them kill the emulator
+		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+			while (true) {
+				try {
+					android.os.Looper.loop();
+				} catch (Throwable t) {
+					if (!javax.microedition.shell.MidletThread.recentlyEnded()) {
+						if (t instanceof RuntimeException) throw (RuntimeException) t;
+						if (t instanceof Error) throw (Error) t;
+						throw new RuntimeException(t);
+					}
+					android.util.Log.e("Emulator", "Ignored late error of a closed game", t);
+				}
+			}
+		});
 	}
 
 	@NonNull
