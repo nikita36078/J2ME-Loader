@@ -19,6 +19,7 @@ package ru.playsoftware.j2meloader.applist;
 
 import android.content.Context;
 
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
@@ -26,7 +27,7 @@ import ru.playsoftware.j2meloader.R;
 import ru.playsoftware.j2meloader.config.Config;
 
 @Entity(tableName = "apps", indices = {@Index(value = {"path"}, unique = true)})
-public class AppItem {
+public class AppItem implements AppListEntry {
 	@PrimaryKey(autoGenerate = true)
 	private int id;
 	private String imagePath;
@@ -34,6 +35,8 @@ public class AppItem {
 	private final String author;
 	private final String version;
 	private final String path;
+	@ColumnInfo(defaultValue = "0")
+	private int folderId;
 
 	public AppItem(String path, String title, String author, String version) {
 		this.path = path;
@@ -76,6 +79,19 @@ public class AppItem {
 
 	public String getVersion() {
 		return version;
+	}
+
+	public int getFolderId() {
+		return folderId;
+	}
+
+	public void setFolderId(int folderId) {
+		this.folderId = folderId;
+	}
+
+	@Override
+	public int getEntryType() {
+		return TYPE_APP;
 	}
 
 	public String getPathExt() {

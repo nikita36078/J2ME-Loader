@@ -23,7 +23,6 @@ import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.RawQuery;
-import androidx.room.Update;
 import androidx.sqlite.db.SupportSQLiteQuery;
 
 import java.util.List;
@@ -48,9 +47,6 @@ public interface AppItemDao {
 	@Insert(onConflict = OnConflictStrategy.IGNORE)
 	Completable insert(List<AppItem> items);
 
-	@Update
-	Completable update(AppItem item);
-
 	@Delete
 	Completable delete(AppItem item);
 
@@ -59,6 +55,15 @@ public interface AppItemDao {
 
 	@Query("DELETE FROM apps")
 	Completable deleteAll();
+
+	@Query("UPDATE apps SET folderId = :folderId WHERE id = :id")
+	Completable setFolder(int id, int folderId);
+
+	@Query("UPDATE apps SET title = :title WHERE id = :id")
+	Completable rename(int id, String title);
+
+	@Query("UPDATE apps SET folderId = 0 WHERE folderId = :folderId")
+	void clearFolder(int folderId);
 
 	@Query("SELECT * FROM apps WHERE title = :name AND author = :vendor")
 	AppItem get(String name, String vendor);

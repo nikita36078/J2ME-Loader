@@ -42,6 +42,7 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.flowables.ConnectableFlowable;
 import io.reactivex.schedulers.Schedulers;
 import ru.playsoftware.j2meloader.EmulatorApplication;
+import ru.playsoftware.j2meloader.applist.AppFolder;
 import ru.playsoftware.j2meloader.applist.AppItem;
 import ru.playsoftware.j2meloader.applist.AppListModel;
 import ru.playsoftware.j2meloader.config.Config;
@@ -49,6 +50,7 @@ import ru.playsoftware.j2meloader.util.AppUtils;
 
 public class AppRepository implements SharedPreferences.OnSharedPreferenceChangeListener {
 	private final MutableLiveData<List<AppItem>> listLiveData = new MutableLiveData<>();
+	private final MutableLiveData<List<AppFolder>> foldersLiveData = new MutableLiveData<>();
 	private final MutableLiveData<Throwable> errorsLiveData = new MutableLiveData<>();
 	private final CompositeDisposable compositeDisposable = new CompositeDisposable();
 	private final ErrorObserver errorObserver = new ErrorObserver(errorsLiveData);
@@ -56,6 +58,7 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 
 	private AppDatabase db;
 	private AppItemDao appItemDao;
+	private AppFolderDao appFolderDao;
 
 	public AppRepository(AppListModel model) {
 		if (model.getAppRepository() != null) {
@@ -74,7 +77,8 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 	public void initDb(String path) {
 		db = AppDatabase.open(path + Config.APPS_DB_NAME);
 		appItemDao = db.appItemDao();
-		ConnectableFlowable<List<AppItem>> listConnectableFlowable = getAll()
+		appFolderDao = db.appFolderDao();
+		ConnectableFlowable<List<AppItem>> listConnectableFlowable = appItemDao.getAll(query)
 				.subscribeOn(Schedulers.io())
 				.publish();
 		compositeDisposable.add(listConnectableFlowable
@@ -82,14 +86,17 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 				.subscribe(list -> AppUtils.updateDb(this, new ArrayList<>(list)), errorsLiveData::postValue));
 		compositeDisposable.add(listConnectableFlowable.subscribe(listLiveData::postValue, errorsLiveData::postValue));
 		compositeDisposable.add(listConnectableFlowable.connect());
+		compositeDisposable.add(appFolderDao.getAll()
+				.subscribeOn(Schedulers.io())
+				.subscribe(foldersLiveData::postValue, errorsLiveData::postValue));
 	}
 
 	public void observeApps(LifecycleOwner owner, Observer<List<AppItem>> observer) {
 		listLiveData.observe(owner, observer);
 	}
 
-	private Flowable<List<AppItem>> getAll() {
-		return appItemDao.getAll(query);
+	public void observeFolders(LifecycleOwner owner, Observer<List<AppFolder>> observer) {
+		foldersLiveData.observe(owner, observer);
 	}
 
 	private void execute(Completable completable) {
@@ -104,10 +111,6 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 		execute(appItemDao.insert(items));
 	}
 
-	public void update(AppItem item) {
-		execute(appItemDao.update(item));
-	}
-
 	public void delete(AppItem item) {
 		execute(appItemDao.delete(item));
 	}
@@ -118,6 +121,32 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 
 	public void deleteAll() {
 		execute(appItemDao.deleteAll());
+	}
+
+	public void renameApp(int id, String title) {
+		execute(appItemDao.rename(id, title));
+	}
+
+	public void insertFolder(AppFolder folder) {
+		execute(appFolderDao.insert(folder));
+	}
+
+	public void renameFolder(int id, String name) {
+		if (appFolderDao == null) {
+			return;
+		}
+		execute(appFolderDao.rename(id, name));
+	}
+
+	public void deleteFolder(AppFolder folder) {
+		execute(Completable.fromAction(() -> db.runInTransaction(() -> {
+			appItemDao.clearFolder(folder.getId());
+			appFolderDao.deleteById(folder.getId());
+		})));
+	}
+
+	public void moveApp(AppItem item, int folderId) {
+		execute(appItemDao.setFolder(item.getId(), folderId));
 	}
 
 	public AppItem get(String name, String vendor) {

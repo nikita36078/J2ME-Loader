@@ -25,7 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.LinearLayoutCompat;
 
 public class AppItemLayout extends LinearLayoutCompat {
-	private AppItemMenuInfo menuInfo;
+	private EntryMenuInfo menuInfo;
 
 	public AppItemLayout(@NonNull Context context) {
 		super(context);
@@ -42,13 +42,13 @@ public class AppItemLayout extends LinearLayoutCompat {
 	@Override
 	protected ContextMenu.ContextMenuInfo getContextMenuInfo() {
 		if (menuInfo == null) {
-			menuInfo = new AppItemMenuInfo();
+			menuInfo = new EntryMenuInfo();
 		}
-		menuInfo.appItem = ((AppItem) getTag());
+		menuInfo.entry = (AppListEntry) getTag();
 		return menuInfo;
 	}
 
-	public static class AppItemMenuInfo implements ContextMenu.ContextMenuInfo {
-		public AppItem appItem;
+	public static class EntryMenuInfo implements ContextMenu.ContextMenuInfo {
+		public AppListEntry entry;
 	}
 }

@@ -33,38 +33,56 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import ru.playsoftware.j2meloader.R;
 import ru.playsoftware.j2meloader.config.Config;
 import ru.playsoftware.j2meloader.databinding.ListRowGridJarBinding;
 import ru.playsoftware.j2meloader.databinding.ListRowJarBinding;
 
-class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder> implements Filterable {
+class AppsListAdapter extends ListAdapter<AppListEntry, AppsListAdapter.AppViewHolder> implements Filterable {
 	static final int LAYOUT_TYPE_LIST = 0;
 	static final int LAYOUT_TYPE_GRID = 1;
 
 	private final View.OnCreateContextMenuListener contextMenuListener;
-	private List<AppItem> list = new ArrayList<>();
+	private final OnFolderClickListener folderClickListener;
 	private final AppFilter appFilter = new AppFilter();
+	private List<AppItem> apps = Collections.emptyList();
+	private List<AppFolder> folders = Collections.emptyList();
+	private int folderId;
 	private CharSequence filterConstraint;
 	private View emptyView;
 	private int layout = LAYOUT_TYPE_LIST;
 
-	AppsListAdapter(View.OnCreateContextMenuListener contextMenuListener) {
-		super(new DiffUtil.ItemCallback<AppItem>() {
+	AppsListAdapter(View.OnCreateContextMenuListener contextMenuListener,
+					OnFolderClickListener folderClickListener) {
+		super(new DiffUtil.ItemCallback<>() {
 			@Override
-			public boolean areItemsTheSame(@NonNull AppItem oldItem, @NonNull AppItem newItem) {
-				return oldItem.getId() == newItem.getId();
+			public boolean areItemsTheSame(@NonNull AppListEntry oldItem, @NonNull AppListEntry newItem) {
+				if (oldItem.getEntryType() != newItem.getEntryType()) {
+					return false;
+				}
+				if (oldItem instanceof AppFolder) {
+					return ((AppFolder) oldItem).getId() == ((AppFolder) newItem).getId();
+				}
+				return ((AppItem) oldItem).getId() == ((AppItem) newItem).getId();
 			}
 
 			@Override
-			public boolean areContentsTheSame(@NonNull AppItem oldItem, @NonNull AppItem newItem) {
-				return oldItem.getTitle().equals(newItem.getTitle()) &&
-						oldItem.getVersion().equals(newItem.getVersion());
+			public boolean areContentsTheSame(@NonNull AppListEntry oldItem, @NonNull AppListEntry newItem) {
+				if (oldItem instanceof AppFolder) {
+					return ((AppFolder) oldItem).getName().equals(((AppFolder) newItem).getName());
+				}
+				AppItem oldApp = (AppItem) oldItem;
+				AppItem newApp = (AppItem) newItem;
+				return oldApp.getTitle().equals(newApp.getTitle()) &&
+						oldApp.getVersion().equals(newApp.getVersion());
 			}
 		});
 		this.contextMenuListener = contextMenuListener;
+		this.folderClickListener = folderClickListener;
 	}
 
 	@Override
@@ -76,7 +94,7 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 	@Override
 	public AppViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
 		LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-		if (viewType == 1) {
+		if (viewType == LAYOUT_TYPE_GRID) {
 			ListRowGridJarBinding binding = ListRowGridJarBinding.inflate(inflater, parent, false);
 			return new AppViewHolder(binding, contextMenuListener);
 		} else {
@@ -87,12 +105,29 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 
 	@Override
 	public void onBindViewHolder(@NonNull AppViewHolder holder, int position) {
-		holder.onBind(getItem(position));
+		AppListEntry entry = getItem(position);
+		if (entry instanceof AppFolder) {
+			holder.onBind((AppFolder) entry);
+		} else {
+			holder.onBind((AppItem) entry);
+		}
 	}
 
-	void setItems(List<AppItem> items) {
-		list = items;
+	void setApps(List<AppItem> apps) {
+		this.apps = apps;
 		appFilter.filter(filterConstraint);
+	}
+
+	void setFolders(List<AppFolder> folders) {
+		this.folders = folders;
+		appFilter.filter(filterConstraint);
+	}
+
+	void setFolderId(int folderId) {
+		if (this.folderId != folderId) {
+			this.folderId = folderId;
+			appFilter.filter(filterConstraint);
+		}
 	}
 
 	@Override
@@ -106,6 +141,10 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 
 	void setLayout(int layout) {
 		this.layout = layout;
+	}
+
+	interface OnFolderClickListener {
+		void onFolderClick(AppFolder folder);
 	}
 
 	static class AppViewHolder extends RecyclerView.ViewHolder {
@@ -126,8 +165,18 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 
 			itemView.setOnClickListener(v -> {
 				AppsListAdapter adapter = (AppsListAdapter) getBindingAdapter();
-				if (adapter != null) {
-					AppItem item = adapter.getItem(getLayoutPosition());
+				if (adapter == null) {
+					return;
+				}
+				int position = getLayoutPosition();
+				if (position == RecyclerView.NO_POSITION) {
+					return;
+				}
+				AppListEntry entry = adapter.getItem(position);
+				if (entry instanceof AppFolder) {
+					adapter.folderClickListener.onFolderClick((AppFolder) entry);
+				} else {
+					AppItem item = (AppItem) entry;
 					Config.startApp(v.getContext(), item.getTitle(), item.getPathExt(), false);
 				}
 			});
@@ -144,6 +193,12 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 			}
 			name.setText(item.getTitle());
 			itemView.setTag(item);
+		}
+
+		void onBind(AppFolder folder) {
+			icon.setImageResource(R.drawable.ic_folder);
+			name.setText(folder.getName());
+			itemView.setTag(folder);
 		}
 	}
 
@@ -163,6 +218,13 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 			author.setText(item.getAuthor());
 			version.setText(item.getVersion());
 		}
+
+		@Override
+		void onBind(AppFolder folder) {
+			super.onBind(folder);
+			author.setText(R.string.applist_folder_label);
+			version.setText(null);
+		}
 	}
 
 	class AppFilter extends Filter {
@@ -170,36 +232,52 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 		@Override
 		protected FilterResults performFiltering(CharSequence constraint) {
 			FilterResults results = new FilterResults();
+			List<AppListEntry> resultList = new ArrayList<>();
 			if (isEmpty(constraint)) {
-				results.count = list.size();
-				results.values = list;
-			} else {
-				ArrayList<AppItem> resultList = new ArrayList<>();
-				for (AppItem item : list) {
-					if (item.getTitle().toLowerCase().contains(constraint) ||
-							item.getAuthor().toLowerCase().contains(constraint)) {
+				if (folderId == 0) {
+					resultList.addAll(folders);
+				}
+				for (AppItem item : apps) {
+					if (item.getFolderId() == folderId) {
 						resultList.add(item);
 					}
 				}
-				results.count = resultList.size();
-				results.values = resultList;
+			} else {
+				String query = constraint.toString().toLowerCase(Locale.getDefault());
+				for (AppFolder folder : folders) {
+					if (folder.getId() != folderId &&
+							folder.getName().toLowerCase(Locale.getDefault()).contains(query)) {
+						resultList.add(folder);
+					}
+				}
+				for (AppItem item : apps) {
+					if (item.getTitle().toLowerCase(Locale.getDefault()).contains(query) ||
+							item.getAuthor().toLowerCase(Locale.getDefault()).contains(query)) {
+						resultList.add(item);
+					}
+				}
 			}
+			results.count = resultList.size();
+			results.values = resultList;
 			return results;
 		}
 
 		boolean isEmpty(CharSequence constraint) {
-			return constraint == null || constraint.toString().trim().length() == 0;
+			return constraint == null || constraint.toString().trim().isEmpty();
 		}
 
 		@Override
 		protected void publishResults(CharSequence constraint, FilterResults results) {
 			filterConstraint = constraint;
 			//noinspection unchecked
-			submitList((List<AppItem>) results.values);
+			submitList((List<AppListEntry>) results.values);
+			if (emptyView == null) {
+				return;
+			}
 			if (results.count > 0) {
 				emptyView.setVisibility(View.GONE);
 			} else {
-				if (list.isEmpty()) {
+				if (isEmpty(constraint)) {
 					((TextView) emptyView).setText(R.string.no_data_for_display);
 				} else {
 					String msg = emptyView.getResources().getString(R.string.msg_no_matches, constraint);

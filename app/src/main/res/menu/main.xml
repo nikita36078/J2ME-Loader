@@ -29,6 +29,11 @@
         app:showAsAction="never"
         android:orderInCategory="3" />
     <item
+        android:id="@+id/action_new_folder"
+        android:title="@string/action_new_folder"
+        app:showAsAction="never"
+        android:orderInCategory="3" />
+    <item
         android:id="@+id/action_settings"
         android:title="@string/action_settings"
         app:showAsAction="never"
