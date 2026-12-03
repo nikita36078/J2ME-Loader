@@ -1,0 +1,33 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_context_shortcut"
+        android:title="@string/action_context_shortcut" />
+    <item
+        android:id="@+id/action_context_rename"
+        android:title="@string/action_context_rename" />
+    <item
+        android:id="@+id/action_context_info"
+        android:title="@string/game_info" />
+    <item
+        android:id="@+id/action_context_favorite"
+        android:title="@string/game_favorite" />
+    <item
+        android:id="@+id/action_context_category"
+        android:title="@string/game_category" />
+    <item
+        android:id="@+id/action_context_backup"
+        android:title="@string/game_backup_saves" />
+    <item
+        android:id="@+id/action_context_restore"
+        android:title="@string/game_restore_saves" />
+    <item
+        android:id="@+id/action_context_settings"
+        android:title="@string/phone_settings" />
+    <item
+        android:id="@+id/action_context_reinstall"
+        android:title="@string/action_reinstall" />
+    <item
+        android:id="@+id/action_context_delete"
+        android:title="@string/action_context_delete" />
+</menu>

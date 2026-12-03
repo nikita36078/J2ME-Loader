@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:installLocation="auto">
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+
+    <uses-sdk tools:overrideLibrary="com.google.oboe,com.arthenica.ffmpegkit,androidx.*" />
+
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:name=".EmulatorApplication"
+        android:allowBackup="false"
+        android:appCategory="game"
+        android:hasFragileUserData="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:enableOnBackInvokedCallback="false"
+        android:preserveLegacyExternalStorage="true"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="33"
+        tools:ignore="RtlEnabled">
+        <service
+            android:name="javax.microedition.shell.ScreenRecordService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <service
+            android:name="javax.microedition.shell.KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a running phone's game playing while another phone is in front" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService2"
+            android:process=":phone2"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a running phone's game playing while another phone is in front" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService3"
+            android:process=":phone3"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a running phone's game playing while another phone is in front" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService4"
+            android:process=":phone4"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a running phone's game playing while another phone is in front" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService5"
+            android:process=":phone5"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a running phone's game playing while another phone is in front" />
+        </service>
+        <service
+            android:name="javax.microedition.shell.KeepAliveService6"
+            android:process=":phone6"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a running phone's game playing while another phone is in front" />
+        </service>
+        <receiver
+            android:name="ru.playsoftware.j2meloader.util.StreakReminder"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name="javax.microedition.shell.PrewarmService"
+            android:exported="false" />
+        <activity
+            android:name=".MainActivity"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:mimeType="application/java" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="application/x-java-archive" />
+                <data android:mimeType="text/vnd.sun.j2me.app-descriptor" />
+                <data android:host="*" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:mimeType="*/*" />
+                <data android:host="*" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:pathPattern=".*\\.nth" />
+                <data android:pathPattern=".*\\..*\\.nth" />
+                <data android:pathPattern=".*\\..*\\..*\\.nth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:mimeType="*/*" />
+                <data android:host="*" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:pathPattern=".*.jar" />
+                <data android:pathPattern=".*..*.jar" />
+                <data android:pathPattern=".*..*..*.jar" />
+                <data android:pathPattern=".*..*..*..*.jar" />
+                <data android:pathPattern=".*.JAR" />
+                <data android:pathPattern=".*..*.JAR" />
+                <data android:pathPattern=".*..*..*.JAR" />
+                <data android:pathPattern=".*..*..*..*.JAR" />
+                <data android:pathPattern=".*.jad" />
+                <data android:pathPattern=".*..*.jad" />
+                <data android:pathPattern=".*..*..*.jad" />
+                <data android:pathPattern=".*..*..*..*.jad" />
+                <data android:pathPattern=".*.JAD" />
+                <data android:pathPattern=".*..*.JAD" />
+                <data android:pathPattern=".*..*..*.JAD" />
+                <data android:pathPattern=".*..*..*..*.JAD" />
+                <data android:pathPattern=".*.kjx" />
+                <data android:pathPattern=".*..*.kjx" />
+                <data android:pathPattern=".*..*..*.kjx" />
+                <data android:pathPattern=".*..*..*..*.kjx" />
+                <data android:pathPattern=".*.KJX" />
+                <data android:pathPattern=".*..*.KJX" />
+                <data android:pathPattern=".*..*..*.KJX" />
+                <data android:pathPattern=".*..*..*..*.KJX" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".config.ConfigActivity"
+            android:exported="true"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".config.ConfigFilesActivity"
+            android:exported="false" />
+        <activity
+            android:name="javax.microedition.shell.MicroActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.Game"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|density|fontScale|layoutDirection|screenLayout|smallestScreenSize|uiMode|colorMode" />
+        <activity
+            android:name="javax.microedition.shell.MicroActivity2"
+            android:exported="false"
+            android:process=":phone2"
+            android:theme="@style/AppTheme.Game"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|density|fontScale|layoutDirection|screenLayout|smallestScreenSize|uiMode|colorMode" />
+        <activity
+            android:name="javax.microedition.shell.MicroActivity3"
+            android:exported="false"
+            android:process=":phone3"
+            android:theme="@style/AppTheme.Game"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|density|fontScale|layoutDirection|screenLayout|smallestScreenSize|uiMode|colorMode" />
+        <activity
+            android:name="javax.microedition.shell.MicroActivity4"
+            android:exported="false"
+            android:process=":phone4"
+            android:theme="@style/AppTheme.Game"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|density|fontScale|layoutDirection|screenLayout|smallestScreenSize|uiMode|colorMode" />
+        <activity
+            android:name="javax.microedition.shell.MicroActivity5"
+            android:exported="false"
+            android:process=":phone5"
+            android:theme="@style/AppTheme.Game"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|density|fontScale|layoutDirection|screenLayout|smallestScreenSize|uiMode|colorMode" />
+        <activity
+            android:name="javax.microedition.shell.MicroActivity6"
+            android:exported="false"
+            android:process=":phone6"
+            android:theme="@style/AppTheme.Game"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|density|fontScale|layoutDirection|screenLayout|smallestScreenSize|uiMode|colorMode" />
+        <activity android:name=".settings.SettingsActivity"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".settings.PhoneSettingsActivity"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:exported="false" />
+        <activity
+            android:name=".settings.BackupActivity"
+            android:exported="false" />
+        <activity android:name=".settings.KeyMapperActivity" android:exported="false" />
+        <activity
+            android:name=".filepicker.FilteredFilePickerActivity"
+            android:exported="false"
+            android:theme="@style/FilePickerTheme" />
+        <activity android:name=".config.ProfilesActivity" android:exported="false" />
+        <provider
+            android:name=".storage.DocumentProvider"
+            android:authorities="${applicationId}.documentProvider"
+            android:enabled="@bool/isAtLeastQ"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <receiver
+            android:name="com.nokia.mid.ui.NotificationBroadcastReceiver" />
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+    </application>
+
+</manifest>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+    <PreferenceCategory android:title="@string/pref_category_appearance">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_setting_black_background"
+            android:key="pref_black_background"
+            android:summary="@string/pref_black_background_summary"
+            android:title="@string/pref_black_background_title" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/pref_category_display">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_setting_enable_action_bar"
+            android:key="pref_actionbar_switch"
+            android:summary="@string/pref_enable_actionbar_summary"
+            android:title="@string/pref_enable_actionbar_title" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_setting_enable_statusbar"
+            android:key="pref_statusbar_switch"
+            android:summary="@string/pref_enable_actionbar_summary"
+            android:title="@string/pref_enable_statusbar_title" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_setting_add_cutout_area"
+            android:key="pref_add_cutout_area"
+            android:title="@string/pref_add_cutout_area_title"
+            app:isPreferenceVisible="false"
+            tools:isPreferenceVisible="true" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/pref_category_storage">
+        <Preference
+            android:key="pref_phone_settings"
+            android:icon="@drawable/ic_menu_phone"
+            android:summary="@string/pref_phone_settings_summary"
+            android:title="@string/phone_settings" />
+        <Preference
+            android:key="pref_default_settings"
+            android:icon="@drawable/ic_setting_default"
+            android:title="@string/profiles" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/pref_category_experimental">
+        <SwitchPreferenceCompat
+            android:key="micro3d_using_message"
+            app:defaultValue="false"
+            android:icon="@drawable/ic_setting_message"
+            android:title="@string/pref_mascot_title"
+            android:summary="@string/pref_mascot_summary" />
+    </PreferenceCategory>
+</androidx.preference.PreferenceScreen>

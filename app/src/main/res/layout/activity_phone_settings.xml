@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/home_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#EAF2FC">
+
+    <LinearLayout
+        android:id="@+id/home_body"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <ru.playsoftware.j2meloader.home.SkinFrame
+            android:id="@+id/home_skin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <ru.playsoftware.j2meloader.home.StatusBarView
+                    android:id="@+id/ps_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <FrameLayout
+                    android:id="@+id/ps_screen"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="#FF000000">
+
+                    <ImageView
+                        android:id="@+id/ps_wallpaper"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop" />
+
+                    <fragment
+                        android:id="@+id/settings_fragment"
+                        android:name="ru.playsoftware.j2meloader.settings.PhoneSettingsFragment"
+                        android:tag=".PhoneSettingsFragment"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <ru.playsoftware.j2meloader.home.ScreenMenuView
+                        android:id="@+id/ps_menu"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                    <LinearLayout
+                        android:id="@+id/soft_bar"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:background="#FF404040"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/ps_left"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical|start"
+                            android:paddingStart="10dp"
+                            android:text="@string/soft_select"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginBottom="6dp"
+                            android:background="#80FFFFFF" />
+
+                        <TextView
+                            android:id="@+id/ps_center"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="@string/soft_empty"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginBottom="6dp"
+                            android:background="#80FFFFFF" />
+
+                        <TextView
+                            android:id="@+id/ps_right"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical|end"
+                            android:paddingEnd="10dp"
+                            android:text="@string/soft_back"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+            </LinearLayout>
+        </ru.playsoftware.j2meloader.home.SkinFrame>
+    </LinearLayout>
+</FrameLayout>

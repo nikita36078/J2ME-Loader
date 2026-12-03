@@ -1,0 +1,942 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="navigation_drawer_open" translatable="false">Open navigation drawer</string>
+    <string name="navigation_drawer_close" translatable="false">Close navigation drawer</string>
+
+    <string name="close">Close</string>
+    <string name="exit">Exit</string>
+    <string name="about">About</string>
+    <string name="help">Help</string>
+    <string name="more">More</string>
+    <string name="search">Search</string>
+    <string name="licenses">Licenses</string>
+    <string name="profiles">Profiles</string>
+    <string name="save_log">Save log</string>
+    <string name="about_message">This app allows you to launch J2ME apps and games on Android. It supports most 2D and 3D games (including Mascot Capsule 3D ones).&lt;BR></string>
+    <string name="help_message">&#8226; Enabling filtering in some cases can greatly reduce performance. Disable this option if game is too slow.&lt;BR>&#8226; Image flickering issues can be fixed by enabling the "Immediate processing mode" option.</string>
+    <string name="about_discord" translatable="false">&lt;BR>Discord: &lt;a href="https://discord.gg/Ag4rcpz">discord.gg/Ag4rcpz&lt;/a></string>
+    <string name="about_github" translatable="false">&lt;BR>GitHub: &lt;a href="https://github.com/nikita36078/J2ME-Loader">github.com/nikita36078/J2ME-Loader&lt;/a></string>
+    <string name="about_emugen_wiki" translatable="false">&lt;BR>EmuGen Wiki: &lt;a href="https://emulation.gametechwiki.com/index.php/J2ME_Loader">emulation.gametechwiki.com/index.php/J2ME_Loader&lt;/a></string>
+    <string name="about_4pda" translatable="false">&lt;BR>4PDA: &lt;a href="https://4pda.to/forum/index.php?showtopic=824201">4pda.to/forum/index.php?showtopic=824201&lt;/a></string>
+    <string name="about_xda" translatable="false">&lt;BR>XDA: &lt;a href="https://forum.xda-developers.com/android/apps-games/app-j2me-loader-t3777889">forum.xda-developers.com/android/apps-games/app-j2me-loader-t3777889&lt;/a></string>
+    <string name="about_crowdin" translatable="false">&lt;BR>Crowdin(translation): &lt;a href="https://crowdin.com/project/j2me-loader">crowdin.com/project/j2me-loader&lt;/a></string>
+    <string name="about_copyright" translatable="false">&lt;BR>&lt;BR>Copyright 2017-2026 Nikita Shakarun</string>
+    <string name="author">Author: </string>
+    <string name="version">Version: </string>
+    <string name="no_data_for_display">No data</string>
+    <string name="message_delete">Do you really want to delete this app?</string>
+    <string name="permission_request_failed">This app requires storage write permission</string>
+    <string name="external_storage_not_mounted">This app requires external storage</string>
+    <string name="create">create</string>
+    <string name="alert_msg_workdir_not_exists">Working directory does not exist at path:\n\'%1$s\'.\nDo you want to create it or choose another one?</string>
+    <string name="action_context_shortcut">Add shortcut</string>
+    <string name="action_reinstall">Reinstall</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_context_delete">Delete</string>
+    <string name="action_context_rename">Rename</string>
+    <string name="retry">retry</string>
+    <string name="err_missing_app">Application not found.\nPlease check storage device %savailability or re-create shortcut.</string>
+    <string name="error_disk_io">Storage error: check disk space</string>
+    <string name="create_apps_dir_failed">Failed to create a folder in the path:\n\'%s\'\nselect another.</string>
+    <string name="change">Change</string>
+    <string name="choose">Choose</string>
+    <string name="warning">Warning</string>
+    <string name="scoped_storage_warning">Your user data is stored in a location which <b>will be deleted</b> when you uninstall the app:\n</string>
+    <string name="error_no_picker">Please install a file picker app</string>
+
+    <string name="midlet_name"><b>Name: </b></string>
+    <string name="midlet_size"><b>Size: </b></string>
+    <string name="midlet_source"><b>Source: </b></string>
+    <string name="midlet_vendor"><b>Vendor: </b></string>
+    <string name="midlet_version"><b>Version: </b></string>
+    <string name="converting_wait">Converting JAR...</string>
+    <string name="install">install</string>
+    <string name="install_done">Application successfully installed!</string>
+    <string name="install_jar_non_matched_jad">This app differs from that described in JAD.\nIgnore JAD and install anyway?</string>
+    <string name="install_jar_needed">Select the JAR file</string>
+    <string name="install_multiple_progress">Installing %1$d of %2$d…</string>
+    <string name="install_multiple_done">Installed: %1$d</string>
+    <string name="install_multiple_failed">Failed: %1$d</string>
+    <string name="install_multiple_more">…and %1$d more</string>
+    <string name="invalid_resolution_not_saved">Invalid resolutions: not saved!</string>
+    <string name="warn_install_from_net">File will be downloaded from Internet</string>
+    <string name="reinstall">App already installed.\n\nDo you want to reinstall it?\nAll data will be saved.</string>
+    <string name="reinstall_newest">Update this app to version %1$s?\n\nCurrently installed: %2$s\nAll data will be saved.</string>
+    <string name="reinstall_older">Replace this app with version %1$s?\n\nCurrently installed: %2$s\nOlder version may not working correctly with recorded data.</string>
+    <string name="loading_info">loading info…</string>
+
+    <string name="START_CMD">Start</string>
+    <string name="CANCEL_CMD">Cancel</string>
+    <string name="CLEAR_DATA_CMD">Clear data</string>
+    <string name="RESET_SETTINGS_CMD">Reset settings</string>
+    <string name="RESET_LAYOUT_CMD">Reset keylayout</string>
+    <string name="load_profile">Load profile</string>
+    <string name="save_profile">Save profile</string>
+    <string name="PREF_SCREEN_OPTIONS">Screen options</string>
+    <string name="PREF_SCALE_RATIO">Scale(%)</string>
+    <string name="PREF_SCALE_TO_FIT">Scale to fit</string>
+    <string name="PREF_KEEP_ASPECT_RATIO">Keep aspect ratio</string>
+    <string name="PREF_FILTER">Filter</string>
+    <string name="PREF_IMMEDIATE">Immediate processing mode</string>
+    <string name="PREF_SHOW_FPS">Show FPS</string>
+    <string name="PREF_FORCE_DISABLE_3D_LIGHTING">Force disable 3D lighting</string>
+    <string name="PREF_FORCE_FULLSCREEN">Force fullscreen</string>
+    <string name="PREF_LIMIT_FPS">Limit FPS</string>
+    <string name="PREF_FONT_OPTIONS">Font options</string>
+    <string name="PREF_WIDTH">Width</string>
+    <string name="PREF_HEIGHT">Height</string>
+    <string name="PREF_FONT_SMALL">Small</string>
+    <string name="PREF_FONT_MEDIUM">Medium</string>
+    <string name="PREF_FONT_LARGE">Large</string>
+    <string name="PREF_FONT_SIZE_IN_SP">Values are in Scaled Pixels</string>
+    <string name="PREF_BACKGROUND">Background</string>
+    <string name="PREF_VIRTUAL_KEYBOARD_OPTIONS">Virtual keyboard</string>
+    <string name="PREF_VK_SHOW">Show keyboard</string>
+    <string name="PREF_VK_FEEDBACK">Haptic feedback</string>
+    <string name="PREF_VK_FORCE_OPACITY">Force opacity for off-screen keys</string>
+    <string name="PREF_TOUCH_INPUT">Touch input</string>
+    <string name="PREF_HW_ACCELERATION">HW acceleration (unstable)</string>
+    <string name="pref_graphics_software">Software</string>
+    <string name="pref_graphics_hw_gles">HW acceleration (OpenGL ES)</string>
+    <string name="pref_graphics_hw_view">HW acceleration (window)</string>
+    <string name="pref_graphics_hw_surface">HW acceleration (surface)</string>
+    <string name="PREF_VK_BACK">Buttons</string>
+    <string name="PREF_VK_FORE">Labels</string>
+    <string name="PREF_VK_OUTLINE">Outline</string>
+    <string name="PREF_COLOR_HINT" translatable="false">RGB</string>
+    <string name="PREF_VK_ALPHA">Opacity: </string>
+    <string name="PREF_VK_HIDE_DELAY">Hide delay: </string>
+    <string name="PREF_UNIT_MS">ms</string>
+    <string name="PREF_VK_SEL_FORE">Labels (P)</string>
+    <string name="PREF_VK_SEL_BACK">Buttons (P)</string>
+    <string name="PREF_VK_KEY_SIZES">Key sizes</string>
+    <string name="PREF_VK_NAV_KEYS">Joystick: </string>
+    <string name="PREF_VK_SOFT_KEYS">Soft keys: </string>
+    <string name="PREF_VK_NUM_KEYS">Digits: </string>
+    <string name="PREF_VK_FIRE_KEY">Fire: </string>
+    <string name="PREF_VK_SIZE_HINT">Size</string>
+    <string name="SIZE_PRESETS">Presets</string>
+    <string name="SWAP_SIZES">Swap sizes</string>
+    <string name="PREF_SYS_PROPS">System properties</string>
+    <string name="PREF_SYS_PROPS_HINT" translatable="false">microedition.platform: Sony Ericsson C510i\nmicroedition.profiles: MIDP2.0</string>
+    <string name="PREF_ORIENTATION">Screen orientation</string>
+    <string name="pref_orientation_default">Default</string>
+    <string name="pref_orientation_auto">Auto</string>
+    <string name="pref_orientation_port">Portrait</string>
+    <string name="pref_orientation_land">Landscape</string>
+    <string name="error">Error</string>
+    <string name="message_clear_data">Do you really want to clear app data?</string>
+    <string name="PREF_VK_TYPE">Keyboard type</string>
+    <string name="pref_vk_type_arrows">Arrows</string>
+    <string name="pref_vk_type_arrows_numbers">Arrows &amp; numbers</string>
+    <string name="pref_vk_type_custom">Custom</string>
+    <string name="pref_vk_type_numbers">Numbers</string>
+    <string name="pref_vk_type_numbers_arrows">Numbers &amp; arrows</string>
+    <string name="pref_vk_type_phone">Phone</string>
+    <string name="pref_vk_type_phone_arrows">Phone (arrows)</string>
+    <string name="pref_vk_type_phone_dpad">Phone (D-pad)</string>
+    <string name="PREF_LAYOUT">Layout</string>
+    <string name="PREF_SHADER_FILTER">Shader:</string>
+    <string name="browse">Browse</string>
+    <string name="shaders">Shaders</string>
+    <string name="soundbanks">Soundbanks</string>
+    <string name="delete_file_title">Delete file?</string>
+    <string name="delete_file_message">Do you really want to delete \"%1$s\"?</string>
+    <string name="error_delete_file">Failed to delete \"%1$s\"</string>
+    <string name="error_add_file">Failed to add \"%1$s\"</string>
+    <string name="identity_filter">Fast (no filter)</string>
+    <string name="shader_tuning">Shader Tuning</string>
+    <string name="shader_setting" translatable="false">%s: %s</string>
+    <string name="reset">Reset</string>
+    <string name="pref_input_devices_title">Input devices</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_graphics_mode_title">Graphics mode:</string>
+    <string name="PREF_FONT_ANTI_ALIASING">Anti-Aliasing</string>
+    <string name="pref_screen_gravity">Screen gravity</string>
+    <string name="pref_screen_gravity_bottom">Bottom</string>
+    <string name="pref_screen_gravity_center">Center</string>
+    <string name="pref_screen_gravity_left">Left</string>
+    <string name="pref_screen_gravity_right">Right</string>
+    <string name="pref_screen_gravity_top">Top</string>
+    <string name="pref_screen_scale_type">Scale type</string>
+    <string name="pref_screen_scale_type_fill">Fill window (ignore aspect ratio)</string>
+    <string name="pref_screen_scale_type_fit">Fit to window</string>
+    <string name="pref_screen_scale_type_none">As is</string>
+    <string name="pref_vk_hide_hint">disabled</string>
+    <string name="unlimited">unlimited</string>
+    <string name="parallel_screen_redrawing">Parallel screen redrawing</string>
+    <string name="saved">Saved</string>
+    <string name="pref_other_options_title">Other options</string>
+    <string name="pref_disable_pause">Disable pause when minimized</string>
+
+    <string name="config_files_soundbank_help">DLS/SF2 soundbanks are supported</string>
+    <string name="config_files_shader_help">PPSSPP-compatible shaders are supported</string>
+
+    <string name="FORCE_CLOSE_CONFIRMATION">Force-closing the application may result in data loss or even break it completely!\nProceed?</string>
+    <string name="CONFIRMATION_REQUIRED">Confirmation required</string>
+    <string name="select_dialog_title">Select MIDlet</string>
+    <string name="crash_dialog_message">Do you want to send error report to the developer?</string>
+    <string name="crash_dialog_title">Error detected</string>
+    <string name="report_crash">Send</string>
+    <string name="layout_edit_finished">Edit mode finished</string>
+    <string name="layout_edit_finish">Finish edit mode</string>
+    <string name="layout_edit_mode">Keylayout edit mode</string>
+    <string name="layout_scale_mode">Keylayout resize mode</string>
+    <string name="layout_switch">Switch keylayout</string>
+    <string name="hide_buttons">Hide buttons</string>
+    <string name="take_screenshot">Take screenshot</string>
+    <string name="screenshot_saved">Screenshot has been saved to</string>
+    <string name="log_saved">Log has been saved</string>
+    <string name="action_keyboard_ime">Keyboard (IME)</string>
+    <string name="action_lock_orientation">Lock screen rotate</string>
+    <string name="pref_vk_save_alert">Custom keyboard will be replaced by current\nSave?</string>
+    <string name="opt_save_screen_params">save screen params</string>
+    <string name="cmd_menu">Menu</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="show">Show</string>
+    <string name="msg_error_loading_shader">Unsupported shader, default shader is used!</string>
+    <string name="msg_immediate_mode_disabled">Immediate mode disabled due to stack overflow</string>
+    <string name="msg_mascot_capsule" translatable="false">Mascot Capsule 3D!</string>
+
+    <string name="pref_theme_auto_battery">Auto, by Battery Saver</string>
+    <string name="pref_theme_auto_time">Auto, by time of day</string>
+    <string name="pref_theme_default" translatable="false">light</string>
+    <string name="pref_theme_light">Light</string>
+    <string name="pref_theme_night">Dark</string>
+    <string name="pref_theme_system">Follow system settings</string>
+    <string name="pref_theme_title">Theme</string>
+    <string name="pref_requires_restart_summary">Requires restart</string>
+    <string name="pref_enable_actionbar_title">Enable ActionBar</string>
+    <string name="pref_enable_actionbar_summary">In fullscreen applications</string>
+    <string name="pref_black_background_title">Black background</string>
+    <string name="pref_black_background_summary">For the dark theme</string>
+    <string name="pref_enable_statusbar_title">Enable statusbar</string>
+    <string name="pref_add_cutout_area_title">Add cutout area</string>
+    <string name="pref_wakelock_title">Keep screen on</string>
+    <string name="pref_vibration_title">Enable vibration</string>
+    <string name="pref_button_shape_title">Button shape</string>
+    <string name="pref_button_shape_oval">Oval</string>
+    <string name="pref_button_shape_rect">Rectangle</string>
+    <string name="pref_button_shape_round">Rounded rectangle</string>
+    <string name="pref_app_sort_title">App sort order</string>
+    <string name="pref_app_sort_name">Name</string>
+    <string name="pref_app_sort_date">Date</string>
+    <string name="pref_app_sort_vendor">Vendor</string>
+    <string name="pref_apps_view">view</string>
+    <string name="pref_map_keys">Key mappings</string>
+    <string name="pref_encoding_title">Encoding</string>
+    <string name="pref_default_settings">Default settings</string>
+    <string name="pref_emulator_dir">Working directory</string>
+    <string name="pref_screenshot_summary">Disable scaling and filtering for screenshots</string>
+    <string name="pref_screenshot_title">Raw screenshot</string>
+    <string name="pref_backup">Import/export data</string>
+    <string name="pref_backup_summary">Save or restore apps and other app data</string>
+    <string name="pref_export_data">Export data</string>
+    <string name="pref_import_data">Import data</string>
+    <string name="backup_export_title">Exporting data…</string>
+    <string name="backup_import_title">Importing data…</string>
+    <string name="backup_export_done">Data exported</string>
+    <string name="backup_import_done">Data imported</string>
+    <string name="backup_import_confirm">Existing files with the same names will be overwritten.\n\nContinue?</string>
+    <string name="backup_export_failed">Failed to export data</string>
+    <string name="backup_import_failed">Failed to import data</string>
+    <string name="pref_category_experimental">Experimental/temporary options</string>
+    <string name="pref_mascot_summary">Show message when using</string>
+    <string name="pref_mascot_title">Detect Mascot Capsule 3D</string>
+
+    <string name="_RESOLUTION_SEPARATOR" translatable="false">x</string>
+    <string name="_FONT_SEPARATOR" translatable="false">-</string>
+    <string name="_MINUS_ONE" translatable="false">-1</string>
+
+    <string name="virtual_key_left_soft" translatable="false">L</string>
+    <string name="virtual_key_right_soft" translatable="false">R</string>
+    <string name="virtual_key_menu" translatable="false">M</string>
+    <string name="virtual_key_d" translatable="false">D</string>
+    <string name="virtual_key_c" translatable="false">C</string>
+    <string name="virtual_key_left" translatable="false">←</string>
+    <string name="virtual_key_right" translatable="false">→</string>
+    <string name="virtual_key_up" translatable="false">↑</string>
+    <string name="virtual_key_down" translatable="false">↓</string>
+    <string name="virtual_key_f" translatable="false">F</string>
+    <string name="virtual_key_a" translatable="false" >A</string>
+    <string name="virtual_key_b" translatable="false">B</string>
+    <string name="virtual_key_1" translatable="false">1</string>
+    <string name="virtual_key_2" translatable="false">2</string>
+    <string name="virtual_key_3" translatable="false">3</string>
+    <string name="virtual_key_4" translatable="false">4</string>
+    <string name="virtual_key_5" translatable="false">5</string>
+    <string name="virtual_key_6" translatable="false">6</string>
+    <string name="virtual_key_7" translatable="false">7</string>
+    <string name="virtual_key_8" translatable="false">8</string>
+    <string name="virtual_key_9" translatable="false">9</string>
+    <string name="virtual_key_0" translatable="false">0</string>
+    <string name="virtual_key_star" translatable="false">*</string>
+    <string name="virtual_key_pound" translatable="false">#</string>
+    <string name="mapping_dialog_message">Current mapping: %1$s</string>
+    <string name="mapping_dialog_key_not_specified">not specified</string>
+    <string name="mapping_dialog_title">Press a key</string>
+    <string name="reset_mapping">Reset</string>
+    <string name="alert_map_menu">Menu key (M) is not assigned!\nThis may make it impossible to access the emulator options</string>
+    <string name="save">Save</string>
+
+    <string name="error_name">Enter name!</string>
+    <string name="set_as_default">Set as default</string>
+    <string name="edit">Edit</string>
+    <string name="add">Add</string>
+    <string name="add_profile_description">Create new profile</string>
+    <string name="enter_name">Enter name</string>
+    <string name="enter_new_name">Enter new name</string>
+    <string name="set_default_profile_description">Select this profile as a standard settings for all apps that will be installed later</string>
+    <string name="error_name_exists">Already exists, enter other name</string>
+    <string name="default_label">"%s (default)"</string>
+    <string name="not_saved_exists">Already exists</string>
+    <string name="preset_cannot_delete">Cannot edit built-in presets</string>
+    <string name="delete_resolution_title">Delete resolution?</string>
+    <string name="delete_resolution_message">Delete %s?</string>
+    <string name="edit_resolution_title">Edit resolution</string>
+    <string name="alert_rewrite_profile">A profile named \"%1$s\" already exists.\nDo you want to overwrite it?</string>
+    <string name="msg_no_matches">No matches for \"%1$s\"</string>
+    <string name="msg_unsupported_soundbank">Unsupported soundbank, default bank is used!</string>
+    <string name="pref_category_appearance">Appearance</string>
+    <string name="pref_category_display">Display</string>
+    <string name="pref_category_behavior">While playing</string>
+    <string name="pref_category_storage">Storage</string>
+    <string name="keypad_size">Keypad size</string>
+    <string name="pref_category_home">Game menu</string>
+    <string name="pref_home_keypad_title">Phone-style game menu</string>
+    <string name="pref_home_keypad_summary">Show a keypad under the game grid. Press 1-9 to open a game</string>
+    <string name="pref_wallpaper_title">Wallpaper</string>
+    <string name="pref_wallpaper_summary">Pick an image for the game menu</string>
+    <string name="pref_wallpaper_clear">Remove wallpaper</string>
+    <string name="pref_wallpaper_saved">Wallpaper saved</string>
+    <string name="pref_wallpaper_failed">Could not use that image</string>
+    <string name="pref_wallpaper_removed">Wallpaper removed</string>
+    <string name="home_options">Options</string>
+    <string name="home_add">Add</string>
+    <string name="pref_category_keypad">Keypad</string>
+    <string-array name="keypad_size_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string name="keypad_size_not_phone">Switch to a phone-style layout first</string>
+    <string-array name="keypad_size_entries">
+        <item>Biggest screen</item>
+        <item>Large screen</item>
+        <item>Balanced</item>
+        <item>Large keys</item>
+        <item>Biggest keys</item>
+    </string-array>
+    <string name="phone_settings">Phone settings</string>
+    <string name="pref_phone_settings_summary">FPS, graphics, sound and keypad for all games</string>
+    <string name="pref_compact_toolbar_title">Compact toolbar</string>
+    <string name="pref_compact_toolbar_summary">Hide the top bar. Use the ⋯ button instead</string>
+    <string name="game_info">Info</string>
+    <string name="game_favorite">Favorite</string>
+    <string name="game_unfavorite">Remove from favorites</string>
+    <string name="game_category">Category</string>
+    <string name="game_backup_saves">Back up saves</string>
+    <string name="game_restore_saves">Restore saves</string>
+    <string name="game_backup_done">Saved to %s</string>
+    <string name="game_backup_failed">Nothing to back up or restore</string>
+    <string name="game_restore_done">Saves restored</string>
+    <string name="phone_new">New phone</string>
+    <string name="phone_name">Device name</string>
+    <string name="phone_name_invalid">Name is empty or already used</string>
+    <string name="phone_category_phone">Phone</string>
+    <string name="phone_category_performance">Performance</string>
+    <string name="phone_category_graphics">Graphics</string>
+    <string name="phone_category_sound">Sound</string>
+    <string name="phone_screen_size">Screen resolution</string>
+    <string name="phone_scale">Screen scaling</string>
+    <string name="phone_perf">FPS</string>
+    <string name="phone_show_fps">Show FPS</string>
+    <string name="phone_sharp_text">Sharper text</string>
+    <string name="phone_sharp_text_summary">Turns off font smoothing for crisp pixels</string>
+    <string name="phone_smooth">Smooth graphics</string>
+    <string name="phone_smooth_summary">Filters the game screen when it is scaled up</string>
+    <string name="phone_sound_bank">MIDI music</string>
+    <string name="phone_sound_default">Modern (default)</string>
+    <string name="phone_keypad_theme">Keypad theme</string>
+    <string name="phone_vibrate_keys">Vibrate on key press</string>
+    <string name="phone_vibration_strength">Vibration strength</string>
+    <string name="phone_key_click">Key click sound</string>
+    <string name="phone_resolution_title">Screen resolution</string>
+    <string name="phone_resolution_default">Use phone default</string>
+    <string name="phone_resolution_saved">Saved. Restart the game to apply</string>
+    <string-array name="phone_screen_size_entries" translatable="false">
+        <item>128 x 160</item>
+        <item>160 x 128</item>
+        <item>176 x 208</item>
+        <item>208 x 176</item>
+        <item>176 x 220</item>
+        <item>220 x 176</item>
+        <item>240 x 320</item>
+        <item>320 x 240</item>
+        <item>240 x 400</item>
+        <item>400 x 240</item>
+        <item>320 x 480</item>
+        <item>480 x 320</item>
+        <item>360 x 640</item>
+        <item>640 x 360</item>
+    </string-array>
+    <string-array name="phone_screen_size_values" translatable="false">
+        <item>128x160</item>
+        <item>160x128</item>
+        <item>176x208</item>
+        <item>208x176</item>
+        <item>176x220</item>
+        <item>220x176</item>
+        <item>240x320</item>
+        <item>320x240</item>
+        <item>240x400</item>
+        <item>400x240</item>
+        <item>320x480</item>
+        <item>480x320</item>
+        <item>360x640</item>
+        <item>640x360</item>
+    </string-array>
+    <string-array name="phone_scale_entries">
+        <item>Original size</item>
+        <item>Fit to window</item>
+        <item>Fill window</item>
+        <item>Whole-number (sharp pixels)</item>
+    </string-array>
+    <string-array name="phone_scale_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="phone_perf_entries">
+        <item>Fast CPU (no limit)</item>
+        <item>Normal (30 FPS)</item>
+        <item>Battery saver (20 FPS)</item>
+    </string-array>
+    <string-array name="phone_perf_values" translatable="false">
+        <item>fast</item>
+        <item>normal</item>
+        <item>saver</item>
+    </string-array>
+    <string-array name="phone_theme_entries">
+        <item>Classic</item>
+        <item>Midnight</item>
+        <item>Mint</item>
+        <item>Sunset</item>
+        <item>Mono</item>
+        <item>Follow system</item>
+        <item>Custom</item>
+    </string-array>
+    <string-array name="phone_theme_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string-array name="phone_vibration_entries">
+        <item>Light</item>
+        <item>Medium</item>
+        <item>Strong</item>
+        <item>Very strong</item>
+    </string-array>
+    <string-array name="phone_vibration_values" translatable="false">
+        <item>20</item>
+        <item>50</item>
+        <item>80</item>
+        <item>120</item>
+    </string-array>
+    <string name="magic_tool">Magic Tool</string>
+    <string name="magic_tool_summary">Quick tools menu while playing</string>
+    <string-array name="magic_tool_entries">
+        <item>Screenshot</item>
+        <item>Limit FPS</item>
+        <item>Screen size</item>
+        <item>Keypad size</item>
+        <item>Keypad layout</item>
+        <item>Phone keyboard</item>
+        <item>Screen filter</item>
+    </string-array>
+    <string name="phone_category_playing">While playing</string>
+    <string name="phone_category_extras">Extras</string>
+    <string name="phone_game_vibration">Game vibration</string>
+    <string name="phone_keep_screen_on">Keep screen on</string>
+    <string name="phone_key_repeat">Key repeat</string>
+    <string-array name="phone_repeat_entries">
+        <item>Off</item>
+        <item>Slow</item>
+        <item>Normal</item>
+        <item>Fast</item>
+    </string-array>
+    <string-array name="phone_repeat_values" translatable="false">
+        <item>off</item>
+        <item>slow</item>
+        <item>normal</item>
+        <item>fast</item>
+    </string-array>
+    <string name="phone_delete">Delete this phone</string>
+    <string name="phone_delete_summary">Removes this phone and its settings</string>
+    <string name="phone_delete_confirm">Delete this phone? This cannot be undone.</string>
+    <string name="phone_delete_last">You need at least one phone.</string>
+    <string name="phone_type">Phone type</string>
+    <string-array name="phone_type_entries">
+        <item>Keypad phone</item>
+        <item>Touchscreen (portrait)</item>
+        <item>Touchscreen (landscape)</item>
+    </string-array>
+    <string-array name="phone_type_values" translatable="false">
+        <item>keypad</item>
+        <item>touch</item>
+        <item>touch_landscape</item>
+    </string-array>
+    <string name="manage_apps">Manage apps</string>
+    <string name="manage_delete">Delete</string>
+    <string name="manage_move">Move to another phone</string>
+    <string name="manage_no_other_phone">There is no other phone. Create one first.</string>
+    <string name="pad_none">This phone has no keypad</string>
+    <string name="pad_hide">Hide keypad</string>
+    <string name="pad_show">Show keypad</string>
+    <string name="phone_keymap">Key mapping</string>
+    <string name="phone_keymap_summary">Make one keypad key act as another</string>
+    <string name="phone_keymap_pick">Which key?</string>
+    <string name="phone_keymap_to">Acts as</string>
+    <string name="phone_keymap_default">Default (reset)</string>
+    <string name="phone_keymap_reset_all">Reset all keys</string>
+    <string name="phone_keypad_opacity">Keypad opacity</string>
+    <string name="phone_category_custom">Custom keypad colors</string>
+    <string name="phone_custom_key">Key color</string>
+    <string name="phone_custom_text">Text color</string>
+    <string name="phone_custom_accent">Highlight color</string>
+    <string name="phone_custom_panel">Background color</string>
+    <string name="phone_preset_title">Start from</string>
+    <string-array name="phone_preset_entries">
+        <item>Same settings as the current phone</item>
+        <item>Keypad phone 240 x 320</item>
+        <item>Keypad phone 176 x 220</item>
+        <item>Touchscreen 360 x 640</item>
+        <item>Touchscreen landscape 640 x 360</item>
+        <item>Nokia 6300 style 240 x 320</item>
+        <item>Nokia N95 style 240 x 320 (light)</item>
+        <item>Sony Ericsson W810 style 176 x 220</item>
+        <item>Samsung E250 style 176 x 220</item>
+        <item>Nokia 5800 style touch 360 x 640</item>
+    </string-array>
+    <string-array name="phone_opacity_entries">
+        <item>100%</item>
+        <item>85%</item>
+        <item>70%</item>
+        <item>50%</item>
+    </string-array>
+    <string-array name="phone_opacity_values" translatable="false">
+        <item>100</item>
+        <item>85</item>
+        <item>70</item>
+        <item>50</item>
+    </string-array>
+    <string-array name="phone_color_entries">
+        <item>White</item>
+        <item>Black</item>
+        <item>Light blue</item>
+        <item>Blue</item>
+        <item>Pink</item>
+        <item>Green</item>
+        <item>Orange</item>
+        <item>Purple</item>
+        <item>Gray</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="phone_color_values" translatable="false">
+        <item>FFFFFF</item>
+        <item>111827</item>
+        <item>EAF2FC</item>
+        <item>7FCBFF</item>
+        <item>FF7896</item>
+        <item>22A35A</item>
+        <item>E07020</item>
+        <item>6C5CE7</item>
+        <item>D0D0D0</item>
+        <item>181B30</item>
+    </string-array>
+    <string-array name="phone_keys_entries">
+        <item>Up</item>
+        <item>Down</item>
+        <item>Left</item>
+        <item>Right</item>
+        <item>Fire</item>
+        <item>Left soft key</item>
+        <item>Right soft key</item>
+        <item>Call</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>*</item>
+        <item>#</item>
+    </string-array>
+    <string-array name="phone_keys_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
+        <item>18</item>
+        <item>19</item>
+        <item>20</item>
+        <item>21</item>
+    </string-array>
+    <string name="category_all">All</string>
+    <string name="phone_icon">Phone icon</string>
+    <string name="phone_filter">Screen filter</string>
+    <string name="bar_quick_switch">Quick switch</string>
+    <string name="phone_key_sound">Key sound</string>
+    <string name="phone_key_anim">Key press effect</string>
+    <string-array name="phone_icon_entries">
+        <item>📱</item>
+        <item>☎️</item>
+        <item>🎮</item>
+        <item>🕹️</item>
+        <item>👾</item>
+        <item>🚀</item>
+        <item>⭐</item>
+        <item>🔥</item>
+        <item>🐍</item>
+        <item>⚽</item>
+    </string-array>
+    <string-array name="phone_icon_values" translatable="false">
+        <item>📱</item>
+        <item>☎️</item>
+        <item>🎮</item>
+        <item>🕹️</item>
+        <item>👾</item>
+        <item>🚀</item>
+        <item>⭐</item>
+        <item>🔥</item>
+        <item>🐍</item>
+        <item>⚽</item>
+    </string-array>
+    <string-array name="phone_filter_entries">
+        <item>Off</item>
+        <item>CRT</item>
+        <item>Scanlines</item>
+        <item>LCD grid</item>
+        <item>Game Boy green</item>
+        <item>Sepia</item>
+        <item>Dim</item>
+        <item>Phone glass</item>
+    </string-array>
+    <string-array name="phone_filter_values" translatable="false">
+        <item>off</item>
+        <item>crt</item>
+        <item>scan</item>
+        <item>lcd</item>
+        <item>gb</item>
+        <item>sepia</item>
+        <item>dim</item>
+        <item>glass</item>
+    </string-array>
+    <string-array name="phone_sound_entries">
+        <item>Off</item>
+        <item>System click</item>
+        <item>Beep</item>
+        <item>Short pip</item>
+        <item>Phone tones</item>
+        <item>Soft click</item>
+        <item>Mechanical</item>
+        <item>Bubble</item>
+        <item>Wood</item>
+        <item>Custom sound…</item>
+    </string-array>
+    <string-array name="phone_sound_values" translatable="false">
+        <item>off</item>
+        <item>tap</item>
+        <item>beep</item>
+        <item>pip</item>
+        <item>dtmf</item>
+        <item>soft</item>
+        <item>mech</item>
+        <item>bubble</item>
+        <item>wood</item>
+        <item>custom</item>
+    </string-array>
+    <string-array name="phone_anim_entries">
+        <item>None</item>
+        <item>Pop</item>
+        <item>Glow</item>
+    </string-array>
+    <string-array name="phone_anim_values" translatable="false">
+        <item>none</item>
+        <item>pop</item>
+        <item>glow</item>
+    </string-array>
+    <string name="soft_menu">Menu</string>
+    <string name="soft_open">Open</string>
+    <string name="soft_settings">Settings</string>
+    <string name="installed_short">Installed</string>
+    <string name="phone_skin">Phone body</string>
+    <string name="phone_land_side">Landscape: D-pad side</string>
+    <string-array name="phone_skin_entries">
+        <item>Classic phone body</item>
+        <item>Plain screen</item>
+    </string-array>
+    <string-array name="phone_skin_values" translatable="false">
+        <item>candy</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="phone_side_entries">
+        <item>Right</item>
+        <item>Left</item>
+    </string-array>
+    <string-array name="phone_side_values" translatable="false">
+        <item>right</item>
+        <item>left</item>
+    </string-array>
+    <string name="app_settings_title">Settings</string>
+    <string name="menu_games">Games</string>
+    <string name="menu_applications">Applications</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_music">Music</string>
+    <string name="menu_phone_settings">Emulator</string>
+    <string name="home_title">ArigatoMe</string>
+    <string name="opt_favorite_add">Add to home screen</string>
+    <string name="opt_favorite_remove">Remove from home screen</string>
+    <string name="opt_mark_app">Set as application</string>
+    <string name="opt_mark_game">Set as game</string>
+    <string name="music_add">Add music</string>
+    <string name="music_empty">No music yet. Tap Add music.</string>
+    <string name="music_delete_q">Delete this song?</string>
+    <string name="soft_back">Back</string>
+    <string name="music_stop">Stop</string>
+    <string name="music_play">Play</string>
+    <string name="confirm_exit">Confirm to exit?</string>
+    <string name="exit_title">Exit</string>
+    <string name="pad_fold">Fold keyboard</string>
+    <string name="pad_unfold">Unfold keyboard</string>
+    <string name="landscape_mode">Landscape mode</string>
+    <string name="soft_select">Select</string>
+    <string name="soft_empty"></string>
+    <string name="pad_change">Change gamepad</string>
+    <string name="home_change_keypad">Change keypad</string>
+    <string name="bar_screen_layout">Screen layout</string>
+    <string name="phone_nth">Nokia theme (.nth)</string>
+    <string name="nth_apply">Apply a .nth file</string>
+    <string name="nth_remove">Remove theme</string>
+    <string name="nth_applied">Theme applied</string>
+    <string name="nth_bad">Not a valid .nth theme</string>
+    <string name="tools_group_display">Display</string>
+    <string name="tools_group_controls">Controls</string>
+    <string name="tools_group_speed">Speed</string>
+    <string name="tools_group_screen">Screenshot &amp; recording</string>
+    <string name="tools_order_az">Order: A-Z (tap for default)</string>
+    <string name="tools_order_default">Order: default (tap for A-Z)</string>
+    <string name="pref_font_outline">Text outline</string>
+    <string name="help_text">Menu opens the main menu. Options (left key) on the home screen adds widgets, switches profiles, locks the keypad or changes the phone. Unlock with Menu then *. Phones are separate: install the same game on each phone and set its own screen size. Themes (.nth) change colours, icons, sounds, wallpaper and the keypad. Problems? Phone settings, Tools, Log.</string>
+    <string name="keypad_mode">Keypad mode</string>
+    <string-array name="keypad_mode_entries">
+        <item>Normal (T9 keypad)</item>
+        <item>Fullscreen (keypad hidden)</item>
+    </string-array>
+    <string-array name="keypad_mode_values" translatable="false">
+        <item>normal</item>
+        <item>fullscreen</item>
+    </string-array>
+    <string name="pad_t9">Keypad (T9)</string>
+    <string name="pad_gamepad">Gamepad (stick + A/B/X/Y)</string>
+    <string name="pad_edit_hint">Drag the buttons</string>
+    <string name="pad_reset">Reset</string>
+    <string name="pad_style_saved">Style saved</string>
+    <string name="pad_style_bad">Enter a different name</string>
+    <string name="pad_pick_key">Tap a key first</string>
+    <string name="pad_style_none">No saved styles yet</string>
+    <string name="pad_style_deleted">Style deleted</string>
+    <string name="bar_next_layout">Next control layout</string>
+    <string name="pad_done">Done</string>
+    <string name="x_title">Game tools</string>
+    <string name="x_save_state">Save state</string>
+    <string name="x_load_state">Load state</string>
+    <string name="x_speed">Game speed</string>
+    <string name="x_stick_size">Stick size</string>
+    <string name="x_button_size">Button size</string>
+    <string name="x_layouts">Control layouts</string>
+    <string name="x_copy_layout">Copy layout from another game</string>
+    <string name="x_gp_buttons">Gamepad buttons</string>
+    <string name="x_slot">Slot %d</string>
+    <string name="x_empty">Empty</string>
+    <string name="x_no_data">This game has no save data yet.</string>
+    <string name="x_state_saved">Saved.</string>
+    <string name="x_state_failed">Could not save or load.</string>
+    <string name="x_load_confirm">Restart the game with this saved data?</string>
+    <string name="x_layout_default">Default layout</string>
+    <string name="x_no_layouts">No other game has its own layout yet.</string>
+    <string name="x_layout_copied">Layout copied</string>
+    <string name="paused_title">Paused</string>
+    <string name="paused_hint">The game was paused. Press OK to continue.</string>
+    <string name="order_recent">Last played</string>
+    <string name="order_most">Most played</string>
+    <string name="order_name">Name (A-Z)</string>
+    <string name="opt_move_earlier">Move favorite earlier</string>
+    <string name="opt_move_later">Move favorite later</string>
+    <string name="menu_gallery">Gallery</string>
+    <string name="phone_brand">Phone brand</string>
+    <string name="phone_ui_theme">Menu theme</string>
+    <string name="phone_wallpaper">Wallpaper preset</string>
+    <string name="phone_export">Export this phone</string>
+    <string name="phone_import">Import a phone</string>
+    <string name="phone_exported">Phone exported</string>
+    <string name="phone_imported">Phone imported</string>
+    <string name="phone_import_failed">Not a valid phone file</string>
+    <string name="pref_boot_anim">Start/shutdown animation</string>
+    <string name="pref_pause_screen">Pause screen when app is in background</string>
+    <string name="pref_weather_loc">Weather location (lat,lon)</string>
+    <string name="pref_weather_summary">Empty = off. Uses internet (Open-Meteo)</string>
+    <string-array name="phone_brand_entries">
+        <item>Nokia</item>
+        <item>Sony Ericsson</item>
+        <item>Samsung</item>
+    </string-array>
+    <string-array name="phone_brand_values" translatable="false">
+        <item>nokia</item>
+        <item>se</item>
+        <item>samsung</item>
+    </string-array>
+    <string-array name="ui_theme_entries">
+        <item>Dark</item>
+        <item>Light</item>
+    </string-array>
+    <string-array name="ui_theme_values" translatable="false">
+        <item>dark</item>
+        <item>light</item>
+    </string-array>
+    <string-array name="phone_wp_entries">
+        <item>Phone default</item>
+        <item>Custom image…</item>
+    </string-array>
+    <string-array name="phone_wp_values" translatable="false">
+        <item></item>
+        <item>custom</item>
+    </string-array>
+    <string name="menu_files">Files</string>
+    <string name="hand_left">Left-handed</string>
+    <string name="hand_right">Right-handed</string>
+    <string name="files_pick">Choose games folder</string>
+    <string name="home_game_options">Game options</string>
+    <string name="home_switch_phone">Switch phone</string>
+    <string name="home_more">More</string>
+    <string name="bar_screenshot">Screenshot</string>
+    <string name="bar_gamepad">Change gamepad</string>
+    <string name="bar_landscape">Landscape mode</string>
+    <string name="bar_fullscreen">Fullscreen mode</string>
+    <string name="bar_tools">Game tools</string>
+    <string name="bar_layout_editor">Layout editor</string>
+    <string name="bar_handed">Left/right handed mode</string>
+    <string name="bar_resolution">Screen resolution</string>
+    <string name="bar_more">More (states, speed, layouts)</string>
+    <string name="x_fast">Fast-forward on/off</string>
+    <string name="icon_view_mode">Icon view mode</string>
+    <string-array name="icon_view_entries">
+        <item>Grid mode</item>
+        <item>List mode</item>
+    </string-array>
+    <string-array name="icon_view_values" translatable="false">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string name="phone_keep_screen_on_summary">Keeps the phone display awake while a game is running</string>
+    <string name="game_tools_title">Game Tools</string>
+    <string name="font_size_title">Font size</string>
+    <string-array name="font_size_entries">
+        <item>Very Small</item>
+        <item>Small</item>
+        <item>Medium</item>
+        <item>Large</item>
+        <item>Very Large</item>
+    </string-array>
+    <string-array name="font_size_values" translatable="false">
+        <item>very_small</item>
+        <item>small</item>
+        <item>medium</item>
+        <item>large</item>
+        <item>very_large</item>
+    </string-array>
+    <string name="menu_music_player">Music Player</string>
+    <string name="home_change_phones">Change phones</string>
+    <string name="pref_app_sort_phone">App sort order</string>
+    <string name="pref_manage_apps_phone">Manage apps</string>
+    <string-array name="app_sort_entries">
+        <item>@string/order_recent</item>
+        <item>@string/order_most</item>
+        <item>@string/order_name</item>
+    </string-array>
+    <string-array name="app_sort_values" translatable="false">
+        <item>recent</item>
+        <item>most</item>
+        <item>name</item>
+    </string-array>
+    <string name="home_remove">Remove from home</string>
+    <string name="opt_shuffle_on">Shuffle: on</string>
+    <string name="opt_shuffle_off">Shuffle: off</string>
+    <string name="opt_delete">Delete</string>
+    <string name="opt_share">Share</string>
+    <string name="opt_set_wallpaper">Set as wallpaper</string>
+    <string name="x_show_fps">Show FPS</string>
+    <string name="x_battery_saver">Battery saver</string>
+    <string name="x_game_scale">Screen scale (this game)</string>
+    <string name="x_scale_next">Applies next time the game starts.</string>
+    <string name="phone_reset">Reset phone settings</string>
+    <string name="phone_reset_confirm">Reset this phone to defaults?</string>
+    <string name="x_rotation">Rotation lock (this game)</string>
+    <string name="menu_camera">Camera</string>
+    <string name="menu_calculator">Calculator</string>
+    <string name="menu_alarm">Alarm clock</string>
+    <string name="menu_stopwatch">Stopwatch</string>
+    <string name="menu_recorder">Voice recorder</string>
+    <string name="menu_contacts">Contacts</string>
+    <string name="menu_memo">Memo</string>
+    <string name="menu_calendar">Calendar</string>
+    <string name="menu_maps">Maps</string>
+    <string name="menu_todo">To-do list</string>
+    <string name="menu_timer">Countdown</string>
+    <string name="menu_convert">Converter</string>
+    <string name="menu_world">World clock</string>
+    <string name="menu_log">Log</string>
+    <string name="menu_eq">Equalizer</string>
+    <string name="menu_internet">Internet</string>
+    <string name="menu_radio">FM Radio</string>
+    <string name="menu_email">E-mail</string>
+    <string name="menu_sort_az">Sort A-Z</string>
+    <string name="menu_arrange">Arrange (move icons)</string>
+    <string name="menu_reset_order">Default order</string>
+    <string name="tools_category">Tools</string>
+    <string name="tool_search">Search settings</string>
+    <string name="tool_storage">Storage usage</string>
+    <string name="tool_log">Error log (view / share)</string>
+    <string name="tool_update">Check for updates</string>
+    <string name="x_hd">HD resolution (this game)</string>
+    <string name="x_hd_next">Applies next time the game starts. Off by default; may break games that read pixels or use 3D.</string>
+    <string name="hd_default">HD resolution (all games)</string>
+    <string name="upscale_mode">Sprite upscaling (HD)</string>
+    <string name="save_share">Share saves backup (Drive…)</string>
+    <string name="save_restore_file">Restore saves from file…</string>
+    <string name="x_record">Record screen (start / stop)</string>
+</resources>

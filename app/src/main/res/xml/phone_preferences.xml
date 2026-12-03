@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <PreferenceCategory android:key="cat_phone" android:title="@string/phone_category_phone">
+        <Preference
+            android:key="phone_name"
+            android:icon="@drawable/ic_set_phone"
+            android:title="@string/phone_name" />
+        <ListPreference
+            android:entries="@array/phone_icon_entries"
+            android:entryValues="@array/phone_icon_values"
+            android:key="phone_icon"
+            android:icon="@drawable/ic_set_icon"
+            android:title="@string/phone_icon"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:entries="@array/phone_skin_entries"
+            android:entryValues="@array/phone_skin_values"
+            android:key="phone_skin"
+            android:icon="@drawable/ic_set_phone"
+            android:title="@string/phone_skin"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:entries="@array/phone_brand_entries"
+            android:entryValues="@array/phone_brand_values"
+            android:key="phone_brand"
+            android:icon="@drawable/ic_set_phone"
+            android:title="@string/phone_brand"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:entries="@array/ui_theme_entries"
+            android:entryValues="@array/ui_theme_values"
+            android:key="phone_ui_theme"
+            android:icon="@drawable/ic_setting_theme"
+            android:title="@string/phone_ui_theme"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="phone_nth"
+            android:icon="@drawable/ic_set_wallpaper"
+            android:title="@string/phone_nth" />
+        <Preference
+            android:key="phone_reset"
+            android:icon="@drawable/ic_set_delete"
+            android:title="@string/phone_reset" />
+        <Preference
+            android:key="phone_export"
+            android:icon="@drawable/ic_set_phone"
+            android:title="@string/phone_export" />
+        <Preference
+            android:key="phone_import"
+            android:icon="@drawable/ic_set_phone"
+            android:title="@string/phone_import" />
+        <Preference
+            android:key="phone_delete"
+            android:icon="@drawable/ic_set_delete"
+            android:summary="@string/phone_delete_summary"
+            android:title="@string/phone_delete" />
+        <ListPreference
+            android:entries="@array/phone_type_entries"
+            android:entryValues="@array/phone_type_values"
+            android:key="phone_type"
+            android:icon="@drawable/ic_set_type"
+            android:title="@string/phone_type"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:entries="@array/phone_screen_size_entries"
+            android:entryValues="@array/phone_screen_size_values"
+            android:key="phone_screen_size"
+            android:icon="@drawable/ic_set_screen"
+            android:title="@string/phone_screen_size"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:entries="@array/phone_scale_entries"
+            android:entryValues="@array/phone_scale_values"
+            android:key="phone_scale"
+            android:icon="@drawable/ic_set_scale"
+            android:title="@string/phone_scale"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_perf" android:title="@string/phone_category_performance">
+        <ListPreference
+            android:entries="@array/phone_perf_entries"
+            android:entryValues="@array/phone_perf_values"
+            android:key="phone_perf"
+            android:icon="@drawable/ic_set_perf"
+            android:title="@string/phone_perf"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="phone_show_fps"
+            android:icon="@drawable/ic_set_fps"
+            android:title="@string/phone_show_fps" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_gfx" android:title="@string/phone_category_graphics">
+        <SwitchPreferenceCompat
+            android:key="phone_sharp_text"
+            android:icon="@drawable/ic_set_text"
+            android:summary="@string/phone_sharp_text_summary"
+            android:title="@string/phone_sharp_text" />
+        <ListPreference
+            android:entries="@array/phone_filter_entries"
+            android:entryValues="@array/phone_filter_values"
+            android:key="phone_filter"
+            android:icon="@drawable/ic_set_filter"
+            android:title="@string/phone_filter"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="phone_hd_default"
+            android:icon="@drawable/ic_set_scale"
+            android:title="@string/hd_default" />
+        <Preference
+            android:key="phone_upscale_mode"
+            android:icon="@drawable/ic_set_smooth"
+            android:title="@string/upscale_mode" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_sound" android:title="@string/phone_category_sound">
+        <ListPreference
+            android:key="phone_sound_bank"
+            android:icon="@drawable/ic_set_sound"
+            android:title="@string/phone_sound_bank"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_keypad" android:title="@string/pref_category_keypad">
+        <ListPreference
+            android:defaultValue="normal"
+            android:entries="@array/keypad_mode_entries"
+            android:entryValues="@array/keypad_mode_values"
+            android:key="pref_keypad_mode"
+            android:icon="@drawable/ic_set_keypad"
+            android:title="@string/keypad_mode"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="3"
+            android:entries="@array/keypad_size_entries"
+            android:entryValues="@array/keypad_size_values"
+            android:key="pref_keypad_size"
+            android:icon="@drawable/ic_set_keypad"
+            android:title="@string/keypad_size"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_key_vibrate"
+            android:icon="@drawable/ic_set_vibrate"
+            android:title="@string/phone_vibrate_keys" />
+        <ListPreference
+            android:defaultValue="50"
+            android:entries="@array/phone_vibration_entries"
+            android:entryValues="@array/phone_vibration_values"
+            android:key="pref_key_vibration_ms"
+            android:icon="@drawable/ic_set_vibrate"
+            android:title="@string/phone_vibration_strength"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="100"
+            android:entries="@array/phone_opacity_entries"
+            android:entryValues="@array/phone_opacity_values"
+            android:key="pref_keypad_alpha"
+            android:icon="@drawable/ic_set_opacity"
+            android:title="@string/phone_keypad_opacity"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="right"
+            android:entries="@array/phone_side_entries"
+            android:entryValues="@array/phone_side_values"
+            android:key="pref_land_dpad_side"
+            android:icon="@drawable/ic_set_side"
+            android:title="@string/phone_land_side"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="phone_keymap"
+            android:icon="@drawable/ic_set_keymap"
+            android:summary="@string/phone_keymap_summary"
+            android:title="@string/phone_keymap" />
+        <ListPreference
+            android:defaultValue="off"
+            android:entries="@array/phone_sound_entries"
+            android:entryValues="@array/phone_sound_values"
+            android:key="phone_key_sound"
+            android:icon="@drawable/ic_set_sound"
+            android:title="@string/phone_key_sound"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="pop"
+            android:entries="@array/phone_anim_entries"
+            android:entryValues="@array/phone_anim_values"
+            android:key="pref_key_anim"
+            android:icon="@drawable/ic_set_anim"
+            android:title="@string/phone_key_anim"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:defaultValue="normal"
+            android:entries="@array/phone_repeat_entries"
+            android:entryValues="@array/phone_repeat_values"
+            android:key="pref_key_repeat"
+            android:icon="@drawable/ic_set_keypad"
+            android:title="@string/phone_key_repeat"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_playing" android:title="@string/phone_category_playing">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_vibration_switch"
+            android:icon="@drawable/ic_setting_enable_vibration"
+            android:title="@string/phone_game_vibration" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_wakelock_switch"
+            android:icon="@drawable/ic_setting_keep_screen_on"
+            android:summary="@string/phone_keep_screen_on_summary"
+            android:title="@string/phone_keep_screen_on" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_screenshot_switch"
+            android:icon="@drawable/ic_setting_screenshot"
+            android:summary="@string/pref_screenshot_summary"
+            android:title="@string/pref_screenshot_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_extras" android:title="@string/phone_category_extras">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_magic_tool"
+            android:icon="@drawable/ic_set_anim"
+            android:summary="@string/magic_tool_summary"
+            android:title="@string/game_tools_title" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="cat_home" android:title="@string/pref_category_home">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_boot_anim"
+            android:icon="@drawable/ic_set_anim"
+            android:title="@string/pref_boot_anim" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_pause_screen"
+            android:icon="@drawable/ic_set_anim"
+            android:title="@string/pref_pause_screen" />
+        <EditTextPreference
+            android:key="pref_weather_loc"
+            android:icon="@drawable/ic_set_screen"
+            android:dialogTitle="@string/pref_weather_loc"
+            android:summary="@string/pref_weather_summary"
+            android:title="@string/pref_weather_loc" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_appearance" android:title="@string/pref_category_appearance">
+        <ListPreference
+            android:defaultValue="recent"
+            android:entries="@array/app_sort_entries"
+            android:entryValues="@array/app_sort_values"
+            android:key="pref_list_order"
+            android:icon="@drawable/ic_set_screen"
+            android:title="@string/pref_app_sort_phone"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="pref_manage_apps"
+            android:icon="@drawable/ic_set_screen"
+            android:title="@string/pref_manage_apps_phone" />
+        <ListPreference
+            android:defaultValue="@string/pref_theme_default"
+            android:entries="@array/pref_theme_entries"
+            android:entryValues="@array/pref_theme_values"
+            android:key="pref_theme"
+            android:icon="@drawable/ic_setting_theme"
+            android:title="@string/pref_theme_title"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="pref_language"
+            android:icon="@drawable/ic_setting_translate"
+            android:title="@string/pref_language"
+            app:persistent="false"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_storage" android:title="@string/pref_category_storage">
+        <Preference
+            android:key="emulator_dir"
+            android:icon="@drawable/ic_setting_folder"
+            android:title="@string/pref_emulator_dir" />
+        <Preference
+            android:key="pref_backup"
+            android:icon="@drawable/ic_setting_backup"
+            android:summary="@string/pref_backup_summary"
+            android:title="@string/pref_backup" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="cat_tools" android:title="@string/tools_category">
+        <Preference
+            android:key="tool_search"
+            android:icon="@drawable/ic_tool_search"
+            android:title="@string/tool_search" />
+        <Preference
+            android:key="tool_storage"
+            android:icon="@drawable/ic_tool_storage"
+            android:title="@string/tool_storage" />
+        <Preference
+            android:key="tool_log"
+            android:icon="@drawable/ic_tool_log"
+            android:title="@string/tool_log" />
+        <Preference
+            android:key="tool_update"
+            android:icon="@drawable/ic_tool_update"
+            android:title="@string/tool_update" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="cat_app" android:title="@string/action_settings">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_setting_add_cutout_area"
+            android:key="pref_add_cutout_area"
+            android:title="@string/pref_add_cutout_area_title" />
+        <SwitchPreferenceCompat
+            android:key="micro3d_using_message"
+            android:defaultValue="false"
+            android:icon="@drawable/ic_setting_message"
+            android:title="@string/pref_mascot_title"
+            android:summary="@string/pref_mascot_summary" />
+    </PreferenceCategory>
+</androidx.preference.PreferenceScreen>
