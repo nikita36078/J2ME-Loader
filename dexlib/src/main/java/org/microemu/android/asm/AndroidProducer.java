@@ -46,9 +46,30 @@ public class AndroidProducer {
 			throw new IllegalArgumentException("Class name does not match path");
 		}
 
-		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+		try {
+			// With COMPUTE_MAXS, ASM 9 computes the maximum stack size for class files
+			// of version 51+ from the stack map frames. Skipping the frames makes that
+			// calculation wrong, and dx then fails with "SimException: stack: overflow".
+			ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+			ClassVisitor cv = new AndroidClassVisitor(cw, renamer);
+			cr.accept(cv, ClassReader.SKIP_DEBUG);
+
+			return cw.toByteArray();
+		} catch (RuntimeException ignored) {
+			// Some jars contain broken stack map frames. Drop them and recompute
+			// everything, since dx does not use the frames anyway.
+		}
+
+		ClassReader retry = new ClassReader(classData);
+		ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES) {
+			@Override
+			protected String getCommonSuperClass(String type1, String type2) {
+				// MIDlet classes are not visible to the class loader.
+				return "java/lang/Object";
+			}
+		};
 		ClassVisitor cv = new AndroidClassVisitor(cw, renamer);
-		cr.accept(cv, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+		retry.accept(cv, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
 
 		return cw.toByteArray();
 	}
