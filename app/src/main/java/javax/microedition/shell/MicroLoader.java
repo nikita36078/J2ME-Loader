@@ -21,6 +21,7 @@ import static android.os.Build.VERSION.SDK_INT;
 import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Environment;
 import android.os.StrictMode;
@@ -29,6 +30,7 @@ import android.util.SparseIntArray;
 import android.view.KeyEvent;
 
 import androidx.core.content.ContextCompat;
+import androidx.preference.PreferenceManager;
 
 import org.acra.ACRA;
 import org.acra.ErrorReporter;
@@ -290,6 +292,8 @@ public class MicroLoader {
 
 			Font.applySettings(params);
 
+			SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+			KeyMapper.setKeyphoneMode(sp.getBoolean(Constants.PREF_KEYPHONE, false));
 			KeyMapper.setKeyMapping(params);
 			Canvas.setHasTouchInput(params.touchInput);
 			File sb = new File(workDir + Config.SOUNDBANKS_DIR + params.soundBank);

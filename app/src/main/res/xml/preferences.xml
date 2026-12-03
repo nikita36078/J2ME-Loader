@@ -73,6 +73,12 @@
         android:title="@string/pref_backup" />
     <PreferenceCategory android:title="@string/pref_category_experimental">
         <SwitchPreferenceCompat
+            android:key="pref_keyphone_switch"
+            app:defaultValue="false"
+            android:icon="@drawable/ic_setting_keyphone"
+            android:title="@string/pref_keyphone_title"
+            android:summary="@string/pref_keyphone_summary" />
+        <SwitchPreferenceCompat
             android:key="micro3d_using_message"
             app:defaultValue="false"
             android:icon="@drawable/ic_setting_message"

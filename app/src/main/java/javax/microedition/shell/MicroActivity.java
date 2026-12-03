@@ -116,6 +116,7 @@ public class MicroActivity extends AppCompatActivity {
 	private int statusBarInset;
 	private int toolbarHeight;
 	private int menuKey;
+	private boolean keyphone;
 	private String appPath;
 
 	public ActivityMicroBinding binding;
@@ -123,6 +124,7 @@ public class MicroActivity extends AppCompatActivity {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+		keyphone = sp.getBoolean(PREF_KEYPHONE, false);
 		if (sp.getBoolean(PREF_BLACK_BACKGROUND, false)) {
 			getTheme().applyStyle(R.style.ThemeOverlay_App_Dark, true);
 		}
@@ -418,7 +420,13 @@ public class MicroActivity extends AppCompatActivity {
 
 	@Override
 	public boolean dispatchKeyEvent(KeyEvent event) {
-		if (event.getKeyCode() == KeyEvent.KEYCODE_MENU)
+		if (keyphone) {
+			if (event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
+				return super.dispatchKeyEvent(remapEvent(event, KeyEvent.KEYCODE_SOFT_LEFT));
+			} else if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+				return super.dispatchKeyEvent(remapEvent(event, KeyEvent.KEYCODE_SOFT_RIGHT));
+			}
+		} else if (event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
 			if (current instanceof Canvas && binding.displayableContainer.dispatchKeyEvent(event)) {
 				return true;
 			} else if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -431,7 +439,16 @@ public class MicroActivity extends AppCompatActivity {
 			} else if (event.getAction() == KeyEvent.ACTION_UP) {
 				return onKeyUp(event.getKeyCode(), event);
 			}
+		}
 		return super.dispatchKeyEvent(event);
+	}
+
+	private KeyEvent remapEvent(KeyEvent event, int newKeyCode) {
+		return new KeyEvent(
+				event.getDownTime(), event.getEventTime(), event.getAction(),
+				newKeyCode,
+				event.getRepeatCount(), event.getMetaState(), event.getDeviceId(),
+				event.getScanCode(), event.getFlags(), event.getSource());
 	}
 
 	@Override
@@ -444,7 +461,16 @@ public class MicroActivity extends AppCompatActivity {
 
 	@Override
 	public boolean onKeyLongPress(int keyCode, KeyEvent event) {
-		if (keyCode == menuKey || keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU) {
+		if (keyphone) {
+			if (keyCode == KeyEvent.KEYCODE_BACK) {
+				showExitConfirmation();
+				return true;
+			}
+			if (keyCode == menuKey || keyCode == KeyEvent.KEYCODE_MENU) {
+				openOptionsMenu();
+				return true;
+			}
+		} else if (keyCode == menuKey || keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU) {
 			showExitConfirmation();
 			return true;
 		}
@@ -461,7 +487,7 @@ public class MicroActivity extends AppCompatActivity {
 
 	@Override
 	public boolean onKeyUp(int keyCode, KeyEvent event) {
-		if ((keyCode == menuKey || keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU)
+		if (!keyphone && (keyCode == menuKey || keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_MENU)
 				&& (event.getFlags() & (KeyEvent.FLAG_LONG_PRESS | KeyEvent.FLAG_CANCELED)) == 0) {
 			openOptionsMenu();
 			return true;

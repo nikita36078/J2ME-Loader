@@ -90,6 +90,7 @@ public class KeyMapper {
 	private static final SparseIntArray gameActionToKeyCode = new SparseIntArray();
 	private static SparseIntArray androidToMIDP;
 	private static int layoutType;
+	private static boolean keyphoneMode;
 
 	static {
 		keyCodeToGameAction.put(KEY_NUM0, 0);
@@ -338,6 +339,10 @@ public class KeyMapper {
 		return keyCodeToCustom.get(keyCode, keyCode);
 	}
 
+	public static void setKeyphoneMode(boolean enabled) {
+		keyphoneMode = enabled;
+	}
+
 	public static void setKeyMapping(ProfileModel params) {
 		layoutType = params.keyCodesLayout;
 		SparseIntArray map = getDefaultKeyMap();
@@ -345,6 +350,11 @@ public class KeyMapper {
 		if (customKeyMap != null) {
 			for (int i = 0, size = customKeyMap.size(); i < size; i++) {
 				map.put(customKeyMap.keyAt(i), customKeyMap.valueAt(i));
+			}
+		}
+		if (keyphoneMode) {
+			if (map.get(KeyEvent.KEYCODE_DPAD_CENTER, 0) == 0) {
+				map.put(KeyEvent.KEYCODE_DPAD_CENTER, KEY_FIRE);
 			}
 		}
 		androidToMIDP = map;
