@@ -136,6 +136,18 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 	}
 
 	/**
+	 * Per-day play totals since {@code sinceDay} (local epoch days), used by
+	 * the dashboard activity heatmap. Runs on an IO thread.
+	 */
+	public io.reactivex.Single<List<StatsDaily>> getStatsDaily(long sinceDay) {
+		if (appItemDao == null) {
+			return io.reactivex.Single.just(new ArrayList<>());
+		}
+		return io.reactivex.Single.fromCallable(() -> db.statsDailyDao().getSince(sinceDay))
+				.subscribeOn(Schedulers.io());
+	}
+
+	/**
 	 * Re-runs the query and posts the result to LiveData. Needed because
 	 * playtime writes happen in the ':midlet' process, which this process's
 	 * Room invalidation tracker does not observe.

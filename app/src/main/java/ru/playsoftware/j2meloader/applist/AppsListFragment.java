@@ -261,6 +261,7 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 				dashboardAdapter = new DashboardAdapter(this);
 			}
 			dashboardAdapter.setItems(currentItems);
+			loadHeatmap();
 			if (itemDecoration != null) {
 				rv.removeItemDecoration(itemDecoration);
 			}
@@ -324,6 +325,25 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 			// empty view, which the category adapter may have left visible
 			adapter.setItems(currentItems);
 		}
+	}
+
+	/**
+	 * Loads the per-day play totals for the dashboard activity heatmap
+	 * (last 26 weeks) and feeds them to the adapter.
+	 */
+	private void loadHeatmap() {
+		if (dashboardAdapter == null || appRepository == null) {
+			return;
+		}
+		long sinceDay = ru.playsoftware.j2meloader.appsdb.StatsDaily.epochDay(
+				System.currentTimeMillis()) - 26 * 7;
+		compositeDisposable.add(appRepository.getStatsDaily(sinceDay)
+				.observeOn(AndroidSchedulers.mainThread())
+				.subscribe(rows -> {
+					if (dashboardAdapter != null) {
+						dashboardAdapter.setHeatmapData(rows);
+					}
+				}, throwable -> Log.w(TAG, "heatmap load failed", throwable)));
 	}
 
 	private void updateChips() {
@@ -846,6 +866,9 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		}
 		if (dashboardAdapter != null) {
 			dashboardAdapter.setItems(currentItems);
+			if (isDashboardViewActive()) {
+				loadHeatmap();
+			}
 		}
 		if (appUri != null) {
 			InstallerDialog.newInstance(appUri).show(getParentFragmentManager(), "installer");

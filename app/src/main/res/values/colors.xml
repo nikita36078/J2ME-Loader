@@ -15,5 +15,12 @@
     <color name="btn_bg_pressed">#707070</color>
     <color name="config_card">#ffffff</color>
 
+    <!--dashboard activity heatmap (light)-->
+    <color name="heatmap_l0">#eeeeee</color>
+    <color name="heatmap_l1">#ffd08a</color>
+    <color name="heatmap_l2">#ff9e40</color>
+    <color name="heatmap_l3">#ff5c1f</color>
+    <color name="heatmap_l4">#d62800</color>
+
     <color name="nnf_separator_color">@color/nnf_light_separator_color</color>
 </resources>

@@ -34,7 +34,9 @@ import java.util.Comparator;
 import java.util.List;
 
 import ru.playsoftware.j2meloader.R;
+import ru.playsoftware.j2meloader.appsdb.StatsDaily;
 import ru.playsoftware.j2meloader.config.Config;
+import ru.playsoftware.j2meloader.databinding.DashboardHeatmapBinding;
 import ru.playsoftware.j2meloader.databinding.DashboardRowBinding;
 import ru.playsoftware.j2meloader.databinding.DashboardSectionBinding;
 import ru.playsoftware.j2meloader.databinding.DashboardStatsBinding;
@@ -48,12 +50,17 @@ import ru.playsoftware.j2meloader.databinding.DashboardStatsBinding;
  */
 class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 	private static final int TYPE_STATS = 0;
-	private static final int TYPE_SECTION = 1;
-	private static final int TYPE_ITEM = 2;
+	private static final int TYPE_HEATMAP = 1;
+	private static final int TYPE_SECTION = 2;
+	private static final int TYPE_ITEM = 3;
 
 	private static final int TOP_N = 5;
 
-	/** a flat row: either a section header (item==null) or a Top-5 entry */
+	/** a flat row: a special block (item==null, section<0), a section header
+	 *  (item==null, section>=0) or a Top-5 entry */
+	private static final int BLOCK_STATS = -1;
+	private static final int BLOCK_HEATMAP = -2;
+
 	private static final class Row {
 		final int section;
 		final AppItem item;
@@ -73,6 +80,7 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
 	private final View.OnCreateContextMenuListener contextMenuListener;
 	private final List<Row> rows = new ArrayList<>();
+	private final List<StatsDaily> heatmapData = new ArrayList<>();
 	private Stats stats;
 
 	DashboardAdapter(View.OnCreateContextMenuListener contextMenuListener) {
@@ -83,6 +91,15 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 		List<AppItem> all = items == null ? Collections.<AppItem>emptyList() : items;
 		stats = computeStats(all);
 		rebuild(all);
+	}
+
+	/** per-day play totals for the activity heatmap (see AppRepository) */
+	void setHeatmapData(List<StatsDaily> data) {
+		heatmapData.clear();
+		if (data != null) {
+			heatmapData.addAll(data);
+		}
+		notifyDataSetChanged();
 	}
 
 	private static Stats computeStats(List<AppItem> all) {
@@ -100,7 +117,8 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
 	private void rebuild(List<AppItem> all) {
 		rows.clear();
-		rows.add(new Row(-1, null)); // stats block
+		rows.add(new Row(BLOCK_STATS, null)); // stats block
+		rows.add(new Row(BLOCK_HEATMAP, null)); // activity heatmap
 		for (int section : SECTIONS) {
 			List<AppItem> top = topN(all, section);
 			rows.add(new Row(section, null)); // section header
@@ -160,8 +178,11 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 	@Override
 	public int getItemViewType(int position) {
 		Row row = rows.get(position);
-		if (row.section < 0) {
+		if (row.section == BLOCK_STATS) {
 			return TYPE_STATS;
+		}
+		if (row.section == BLOCK_HEATMAP) {
+			return TYPE_HEATMAP;
 		}
 		return row.item == null ? TYPE_SECTION : TYPE_ITEM;
 	}
@@ -178,6 +199,8 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 		switch (viewType) {
 			case TYPE_STATS:
 				return new StatsViewHolder(DashboardStatsBinding.inflate(inflater, parent, false));
+			case TYPE_HEATMAP:
+				return new HeatmapViewHolder(DashboardHeatmapBinding.inflate(inflater, parent, false));
 			case TYPE_SECTION:
 				return new SectionViewHolder(DashboardSectionBinding.inflate(inflater, parent, false));
 			default:
@@ -190,6 +213,8 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 		Row row = rows.get(position);
 		if (holder instanceof StatsViewHolder) {
 			((StatsViewHolder) holder).onBind(stats);
+		} else if (holder instanceof HeatmapViewHolder) {
+			((HeatmapViewHolder) holder).heatmap.setData(heatmapData);
 		} else if (holder instanceof SectionViewHolder) {
 			((SectionViewHolder) holder).onBind(row.section);
 		} else {
@@ -265,6 +290,15 @@ class DashboardAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 			playedLabel.setText(context.getString(R.string.dash_played_pct, pct));
 			sizeValue.setText(formatSize(s.totalSize));
 			timeValue.setText(formatDuration(s.totalPlaytime));
+		}
+	}
+
+	private static final class HeatmapViewHolder extends RecyclerView.ViewHolder {
+		final HeatmapView heatmap;
+
+		HeatmapViewHolder(DashboardHeatmapBinding binding) {
+			super(binding.getRoot());
+			heatmap = binding.dashboardHeatmap;
 		}
 	}
 

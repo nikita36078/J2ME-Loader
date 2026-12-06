@@ -250,6 +250,7 @@
     <string name="dash_total_size">合计大小</string>
     <string name="dash_total_playtime">总游玩时长</string>
     <string name="dash_played_pct">已玩过 · %1$s</string>
+    <string name="dash_activity">游玩活跃</string>
     <string name="dash_top_playtime">游玩时长 TOP 5</string>
     <string name="dash_recent_favorite">最近收藏</string>
     <string name="dash_recent_installed">最近安装</string>

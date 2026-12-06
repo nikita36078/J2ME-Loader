@@ -98,6 +98,12 @@ public class PlayStats {
 					db = AppDatabase.open(Config.getEmulatorDir() + Config.APPS_DB_NAME);
 				}
 				int rows = db.appItemDao().addPlaytime(name, deltaMs, System.currentTimeMillis());
+				// also accumulate into the per-day totals for the heatmap;
+				// INSERT OR IGNORE + UPDATE keeps it compatible with the
+				// platform SQLite on API 21 (no upsert support)
+				long day = StatsDaily.epochDay(System.currentTimeMillis());
+				db.statsDailyDao().insertDay(new StatsDaily(day, 0));
+				db.statsDailyDao().addMs(day, deltaMs);
 				Log.i(TAG, "recordSession: path=" + name + " deltaMs=" + deltaMs + " rows=" + rows);
 			} catch (Exception e) {
 				// stats are non-critical: never crash the emulator over them
