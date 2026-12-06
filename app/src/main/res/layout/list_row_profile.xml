@@ -1,12 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="?listPreferredItemHeightSmall"
-    android:textAppearance="?textAppearanceListItem"
+    android:orientation="horizontal"
     android:gravity="center_vertical"
+    android:descendantFocusability="blocksDescendants"
     android:paddingStart="?listPreferredItemPaddingStart"
     android:paddingEnd="?listPreferredItemPaddingEnd"
     android:paddingLeft="?listPreferredItemPaddingLeft"
-    android:paddingRight="?listPreferredItemPaddingRight"
-    tools:text="Profile (default)"/>
+    android:paddingRight="?listPreferredItemPaddingRight">
+
+    <TextView
+        android:id="@+id/profile_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="?textAppearanceListItem"
+        tools:text="Profile name"/>
+
+    <Switch
+        android:id="@+id/profile_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/set_as_default" />
+
+</LinearLayout>

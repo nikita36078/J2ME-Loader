@@ -263,8 +263,12 @@ public class BackupManager {
 	}
 
 	private static boolean isSkipped(String path) {
-		if (path.equals(SKIPPED_APP_TEMP_DIR) || path.startsWith(SKIPPED_APP_TEMP_DIR + "/")) {
-			return true;
+		// temp dirs are uniquely named per install: ".tmp", ".tmp1", ".tmp2"...
+		if (path.startsWith(SKIPPED_APP_TEMP_DIR)) {
+			String rest = path.substring(SKIPPED_APP_TEMP_DIR.length());
+			if (rest.isEmpty() || rest.charAt(0) == '/' || Character.isDigit(rest.charAt(0))) {
+				return true;
+			}
 		}
 		if (path.indexOf('/') != -1) {
 			return false;

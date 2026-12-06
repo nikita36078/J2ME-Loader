@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- one Top-5 entry of the dashboard view; AppItemLayout root so the
+     shared long-press context menu (favorite / rename / delete ...) works -->
+<ru.playsoftware.j2meloader.applist.AppItemLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="?android:selectableItemBackground"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:focusable="true">
+
+    <ImageView
+        android:id="@+id/dashboard_row_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="@string/app_name"
+        tools:src="@mipmap/ic_launcher" />
+
+    <TextView
+        android:id="@+id/dashboard_row_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:textSize="14sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        tools:text="合金弹头-抗日版" />
+
+    <TextView
+        android:id="@+id/dashboard_row_metric"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary"
+        tools:text="12h 30m" />
+
+</ru.playsoftware.j2meloader.applist.AppItemLayout>

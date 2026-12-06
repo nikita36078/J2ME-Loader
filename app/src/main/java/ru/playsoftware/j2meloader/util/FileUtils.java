@@ -185,6 +185,35 @@ public class FileUtils {
 		return FilesKt.readBytes(file);
 	}
 
+	/**
+	 * Resolves the size of the file behind {@code uri} without reading its
+	 * contents: direct stat for file: URIs, OpenableColumns.SIZE query for
+	 * content: URIs. Returns -1 when unknown.
+	 */
+	public static long getFileSize(@NonNull Context context, @NonNull Uri uri) {
+		if ("file".equals(uri.getScheme())) {
+			String path = uri.getPath();
+			if (path != null) {
+				File f = new File(path);
+				if (f.exists()) {
+					return f.length();
+				}
+			}
+		}
+		try (Cursor cursor = context.getContentResolver().query(uri,
+				new String[]{OpenableColumns.SIZE}, null, null, null)) {
+			if (cursor != null && cursor.moveToFirst()) {
+				int column = cursor.getColumnIndex(OpenableColumns.SIZE);
+				if (column != -1 && !cursor.isNull(column)) {
+					return cursor.getLong(column);
+				}
+			}
+		} catch (Exception e) {
+			Log.e(TAG, "getFileSize: " + uri, e);
+		}
+		return -1;
+	}
+
 	public static void clearDirectory(File dir) {
 		final File[] files = dir.listFiles();
 		if (files == null) {

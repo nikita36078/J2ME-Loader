@@ -282,7 +282,7 @@ public class MicroActivity extends AppCompatActivity {
 		if (size == 0) {
 			throw new Exception("No MIDlets found");
 		} else if (size == 1) {
-			MidletThread.create(microLoader, midletsClassArray[0]);
+			MidletThread.create(microLoader, midletsClassArray[0], appPath);
 		} else {
 			showMidletDialog(midletsNameArray, midletsClassArray);
 		}
@@ -301,7 +301,7 @@ public class MicroActivity extends AppCompatActivity {
 					}
 					sb.append("Begin app: ").append(names[n]).append(", ").append(clazz);
 					errorReporter.putCustomData(Constants.KEY_APPCENTER_ATTACHMENT, sb.toString());
-					MidletThread.create(microLoader, clazz);
+					MidletThread.create(microLoader, clazz, appPath);
 					MidletThread.resumeApp();
 				})
 				.setOnCancelListener(d -> {
@@ -786,6 +786,15 @@ public class MicroActivity extends AppCompatActivity {
 		MidletThread.destroyApp();
 		binding = null;
 		super.onDestroy();
+	}
+
+	@Override
+	public void onPanelClosed(int featureId, Menu menu) {
+		if (menu == null) {
+			// Some HyperOS devices send null menu when closing the options menu
+			return;
+		}
+		super.onPanelClosed(featureId, menu);
 	}
 
 	@Override

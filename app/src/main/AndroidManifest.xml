@@ -89,30 +89,30 @@
                 <data android:host="*" />
                 <data android:scheme="file" />
                 <data android:scheme="content" />
-                <data android:pathPattern=".*.jar" />
-                <data android:pathPattern=".*..*.jar" />
-                <data android:pathPattern=".*..*..*.jar" />
-                <data android:pathPattern=".*..*..*..*.jar" />
-                <data android:pathPattern=".*.JAR" />
-                <data android:pathPattern=".*..*.JAR" />
-                <data android:pathPattern=".*..*..*.JAR" />
-                <data android:pathPattern=".*..*..*..*.JAR" />
-                <data android:pathPattern=".*.jad" />
-                <data android:pathPattern=".*..*.jad" />
-                <data android:pathPattern=".*..*..*.jad" />
-                <data android:pathPattern=".*..*..*..*.jad" />
-                <data android:pathPattern=".*.JAD" />
-                <data android:pathPattern=".*..*.JAD" />
-                <data android:pathPattern=".*..*..*.JAD" />
-                <data android:pathPattern=".*..*..*..*.JAD" />
-                <data android:pathPattern=".*.kjx" />
-                <data android:pathPattern=".*..*.kjx" />
-                <data android:pathPattern=".*..*..*.kjx" />
-                <data android:pathPattern=".*..*..*..*.kjx" />
-                <data android:pathPattern=".*.KJX" />
-                <data android:pathPattern=".*..*.KJX" />
-                <data android:pathPattern=".*..*..*.KJX" />
-                <data android:pathPattern=".*..*..*..*.KJX" />
+                <data android:pathPattern="/.*.jar" />
+                <data android:pathPattern="/.*..*.jar" />
+                <data android:pathPattern="/.*..*..*.jar" />
+                <data android:pathPattern="/.*..*..*..*.jar" />
+                <data android:pathPattern="/.*.JAR" />
+                <data android:pathPattern="/.*..*.JAR" />
+                <data android:pathPattern="/.*..*..*.JAR" />
+                <data android:pathPattern="/.*..*..*..*.JAR" />
+                <data android:pathPattern="/.*.jad" />
+                <data android:pathPattern="/.*..*.jad" />
+                <data android:pathPattern="/.*..*..*.jad" />
+                <data android:pathPattern="/.*..*..*..*.jad" />
+                <data android:pathPattern="/.*.JAD" />
+                <data android:pathPattern="/.*..*.JAD" />
+                <data android:pathPattern="/.*..*..*.JAD" />
+                <data android:pathPattern="/.*..*..*..*.JAD" />
+                <data android:pathPattern="/.*.kjx" />
+                <data android:pathPattern="/.*..*.kjx" />
+                <data android:pathPattern="/.*..*..*.kjx" />
+                <data android:pathPattern="/.*..*..*..*.kjx" />
+                <data android:pathPattern="/.*.KJX" />
+                <data android:pathPattern="/.*..*.KJX" />
+                <data android:pathPattern="/.*..*..*.KJX" />
+                <data android:pathPattern="/.*..*..*..*.KJX" />
             </intent-filter>
         </activity>
         <activity
@@ -138,6 +138,7 @@
         </activity>
         <activity
             android:name=".settings.BackupActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:exported="false" />
         <activity android:name=".settings.KeyMapperActivity" android:exported="false" />
         <activity android:name=".config.KeyCodesActivity" android:exported="false" />

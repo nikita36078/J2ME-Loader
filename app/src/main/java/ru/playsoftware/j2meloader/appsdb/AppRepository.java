@@ -82,10 +82,71 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 				.subscribe(list -> AppUtils.updateDb(this, new ArrayList<>(list)), errorsLiveData::postValue));
 		compositeDisposable.add(listConnectableFlowable.subscribe(listLiveData::postValue, errorsLiveData::postValue));
 		compositeDisposable.add(listConnectableFlowable.connect());
+		// one-time backfill of jar sizes for rows installed before the
+		// jarSize column existed; runs off the main thread and the Room
+		// invalidation tracker pushes refreshed rows to LiveData
+		compositeDisposable.add(Completable.fromAction(this::backfillJarSizes)
+				.subscribeOn(Schedulers.io())
+				.subscribe(() -> {
+				}, errorsLiveData::postValue));
+		// one-time backfill of install timestamps for rows migrated with 0;
+		// the mtime of the installed jar copy is the best available proxy
+		compositeDisposable.add(Completable.fromAction(this::backfillInstalledAt)
+				.subscribeOn(Schedulers.io())
+				.subscribe(() -> {
+				}, errorsLiveData::postValue));
+	}
+
+	/**
+	 * Fills in jarSize/sizeBucket for rows migrated with value 0 by
+	 * stat-ing the installed copy of the jar (stored verbatim as res.jar).
+	 * Cheap: a single indexed-free scan returning nothing once all rows
+	 * have been backfilled.
+	 */
+	private void backfillJarSizes() {
+		List<AppItem> rows = appItemDao.getWithoutJarSize();
+		for (AppItem item : rows) {
+			File jar = new File(item.getPathExt() + Config.MIDLET_RES_FILE);
+			long len = jar.length();
+			if (len > 0) {
+				item.setJarSize(len);
+				appItemDao.updateJarSize(item.getId(), len, item.getSizeBucket());
+			}
+		}
+	}
+
+	/**
+	 * Fills in installedAt for rows migrated with value 0, using the mtime
+	 * of the installed jar copy (written at install time) as a proxy. Cheap:
+	 * a single scan returning nothing once all rows have been backfilled.
+	 */
+	private void backfillInstalledAt() {
+		List<AppItem> rows = appItemDao.getWithoutInstalledAt();
+		for (AppItem item : rows) {
+			File jar = new File(item.getPathExt() + Config.MIDLET_RES_FILE);
+			long mtime = jar.lastModified();
+			if (mtime > 0) {
+				appItemDao.updateInstalledAt(item.getId(), mtime);
+			}
+		}
 	}
 
 	public void observeApps(LifecycleOwner owner, Observer<List<AppItem>> observer) {
 		listLiveData.observe(owner, observer);
+	}
+
+	/**
+	 * Re-runs the query and posts the result to LiveData. Needed because
+	 * playtime writes happen in the ':midlet' process, which this process's
+	 * Room invalidation tracker does not observe.
+	 */
+	public void refresh() {
+		if (appItemDao == null) {
+			return;
+		}
+		compositeDisposable.add(appItemDao.getAllSingle(query)
+				.subscribeOn(Schedulers.io())
+				.subscribe(listLiveData::postValue, errorsLiveData::postValue));
 	}
 
 	private Flowable<List<AppItem>> getAll() {
@@ -126,6 +187,21 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 
 	public AppItem get(int id) {
 		return appItemDao.get(id);
+	}
+
+	/**
+	 * Source file keys of all installed apps (see AppItemDao.getSrcNames).
+	 * Must be called from a background thread.
+	 */
+	public java.util.List<String> getSrcNames() {
+		if (appItemDao == null) {
+			return java.util.Collections.emptyList();
+		}
+		return appItemDao.getSrcNames();
+	}
+
+	public void setFavorite(int id, boolean favorite) {
+		execute(appItemDao.setFavorite(id, favorite, System.currentTimeMillis()));
 	}
 
 	public void close() {

@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF"
+    android:alpha="0.8">
+    <!-- bar chart: a baseline with three rising bars, the dashboard view -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M3,20h18v1.5h-18z"/>
+    <path android:fillColor="#FF000000"
+        android:pathData="M4,12h3.5v7h-3.5z"/>
+    <path android:fillColor="#FF000000"
+        android:pathData="M10.25,7h3.5v12h-3.5z"/>
+    <path android:fillColor="#FF000000"
+        android:pathData="M16.5,14h3.5v5h-3.5z"/>
+</vector>

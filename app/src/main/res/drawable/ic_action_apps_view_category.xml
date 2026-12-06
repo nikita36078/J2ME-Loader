@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF"
+    android:alpha="0.8">
+    <!-- group header bar with a collapse triangle, indented items below -->
+    <path android:fillColor="#FF000000"
+        android:pathData="M3,4h18v3h-18z"/>
+    <path android:fillColor="#FF000000"
+        android:pathData="M5,10.5h14v2h-14z"/>
+    <path android:fillColor="#FF000000"
+        android:pathData="M8,14.5h11v2h-11z"/>
+    <path android:fillColor="#FF000000"
+        android:pathData="M8,18.5h11v2h-11z"/>
+</vector>

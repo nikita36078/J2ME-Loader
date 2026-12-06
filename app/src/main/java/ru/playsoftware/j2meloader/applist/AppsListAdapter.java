@@ -18,16 +18,21 @@
 
 package ru.playsoftware.j2meloader.applist;
 
+import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.text.format.DateUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Filter;
 import android.widget.Filterable;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -43,6 +48,10 @@ import ru.playsoftware.j2meloader.databinding.ListRowJarBinding;
 class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder> implements Filterable {
 	static final int LAYOUT_TYPE_LIST = 0;
 	static final int LAYOUT_TYPE_GRID = 1;
+	/** third view: collapsible category groups, handled by CategoryAdapter */
+	static final int LAYOUT_TYPE_CATEGORY = 2;
+	/** fourth view: stats dashboard, handled by DashboardAdapter */
+	static final int LAYOUT_TYPE_DASHBOARD = 3;
 
 	private final View.OnCreateContextMenuListener contextMenuListener;
 	private List<AppItem> list = new ArrayList<>();
@@ -61,7 +70,10 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 			@Override
 			public boolean areContentsTheSame(@NonNull AppItem oldItem, @NonNull AppItem newItem) {
 				return oldItem.getTitle().equals(newItem.getTitle()) &&
-						oldItem.getVersion().equals(newItem.getVersion());
+						oldItem.getVersion().equals(newItem.getVersion()) &&
+						oldItem.isFavorite() == newItem.isFavorite() &&
+						oldItem.getPlaytimeMs() == newItem.getPlaytimeMs() &&
+						oldItem.getLastPlayed() == newItem.getLastPlayed();
 			}
 		});
 		this.contextMenuListener = contextMenuListener;
@@ -111,18 +123,35 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 	static class AppViewHolder extends RecyclerView.ViewHolder {
 		private final ImageView icon;
 		private final TextView name;
+		/** may be null: the grid (icon) view has no stats line, only a star badge */
+		@Nullable
+		final TextView stats;
+		final ImageView favorite;
+		/**
+		 * "NEW" bubble on never-played icons, grid view only (null in the
+		 * list view, which already spells out "Never played" in its stats).
+		 */
+		@Nullable
+		private final TextView newBadge;
 
 		AppViewHolder(ListRowGridJarBinding binding, View.OnCreateContextMenuListener contextMenuListener) {
-			this(binding.getRoot(), binding.listTitle, binding.listImage, contextMenuListener);
+			this(binding.getRoot(), binding.listTitle, binding.listImage,
+					null, binding.listFavorite, binding.listNew, contextMenuListener);
 		}
 
 		AppViewHolder(View itemView,
 					  TextView listTitle,
 					  ImageView listImage,
+					  TextView listStats,
+					  ImageView listFavorite,
+					  @Nullable TextView listNew,
 					  View.OnCreateContextMenuListener contextMenuListener) {
 			super(itemView);
 			icon = listImage;
 			name = listTitle;
+			stats = listStats;
+			favorite = listFavorite;
+			newBadge = listNew;
 
 			itemView.setOnClickListener(v -> {
 				AppsListAdapter adapter = (AppsListAdapter) getBindingAdapter();
@@ -143,7 +172,57 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 				this.icon.setImageResource(R.mipmap.ic_launcher);
 			}
 			name.setText(item.getTitle());
+			boolean fav = item.isFavorite();
+			favorite.setVisibility(fav ? View.VISIBLE : View.GONE);
+			bindNewBadge(item, fav);
+			bindStats(item);
 			itemView.setTag(item);
+		}
+
+		/**
+		 * Grid view only: bubble a "NEW" tag on games never launched
+		 * (lastPlayed == 0). The star badge owns the top-right corner when
+		 * favorited, so the bubble drops to the bottom-right instead.
+		 */
+		private void bindNewBadge(AppItem item, boolean fav) {
+			if (newBadge == null) {
+				return;
+			}
+			boolean unseen = item.getLastPlayed() <= 0;
+			newBadge.setVisibility(unseen ? View.VISIBLE : View.GONE);
+			if (unseen) {
+				FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) newBadge.getLayoutParams();
+				int gravity = fav ? (Gravity.BOTTOM | Gravity.END) : (Gravity.TOP | Gravity.END);
+				if (lp.gravity != gravity) {
+					lp.gravity = gravity;
+					newBadge.setLayoutParams(lp);
+				}
+			}
+		}
+
+		void bindStats(AppItem item) {
+			if (stats == null) {
+				return;
+			}
+			String playtime = item.getPlaytimeText();
+			String jarSize = item.getJarSizeText();
+			StringBuilder sb = new StringBuilder();
+			Context context = stats.getContext();
+			if (playtime != null) {
+				sb.append(context.getString(R.string.playtime_fmt, playtime));
+				long lastPlayed = item.getLastPlayed();
+				if (lastPlayed > 0) {
+					sb.append(" · ").append(context.getString(R.string.last_played_fmt,
+							DateUtils.getRelativeTimeSpanString(lastPlayed)));
+				}
+			} else {
+				sb.append(context.getString(R.string.never_played));
+			}
+			if (jarSize != null) {
+				sb.append(" · ").append(jarSize);
+			}
+			stats.setText(sb);
+			stats.setVisibility(View.VISIBLE);
 		}
 	}
 
@@ -152,7 +231,8 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 		private final TextView version;
 
 		AppListViewHolder(ListRowJarBinding binding, View.OnCreateContextMenuListener contextMenuListener) {
-			super(binding.getRoot(), binding.listTitle, binding.listImage, contextMenuListener);
+			super(binding.getRoot(), binding.listTitle, binding.listImage,
+					binding.listStats, binding.listFavorite, null, contextMenuListener);
 			author = binding.listAuthor;
 			version = binding.listVersion;
 		}
@@ -199,7 +279,8 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 			if (results.count > 0) {
 				emptyView.setVisibility(View.GONE);
 			} else {
-				if (list.isEmpty()) {
+				if (list.isEmpty() || isEmpty(constraint)) {
+					// no search text: an empty result is not "no matches for ..."
 					((TextView) emptyView).setText(R.string.no_data_for_display);
 				} else {
 					String msg = emptyView.getResources().getString(R.string.msg_no_matches, constraint);

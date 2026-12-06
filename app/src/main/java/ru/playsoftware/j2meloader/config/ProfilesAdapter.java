@@ -16,11 +16,12 @@
 
 package ru.playsoftware.j2meloader.config;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.CompoundButton;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -62,18 +63,28 @@ public class ProfilesAdapter extends BaseAdapter {
 		if (view == null) {
 			view = layoutInflater.inflate(R.layout.list_row_profile, viewGroup, false);
 			holder = new ViewHolder();
-			holder.name = (TextView) view;
+			holder.name = view.findViewById(R.id.profile_name);
+			holder.setDefault = view.findViewById(R.id.profile_switch);
 			view.setTag(holder);
 		} else {
 			holder = (ViewHolder) view.getTag();
 		}
 
 		Profile profile = list.get(position);
-		String name = profile.getName();
-		if (profile == def) {
-			name = view.getResources().getString(R.string.default_label, name);
-		}
-		holder.name.setText(name);
+		holder.name.setText(profile.getName());
+
+		// clear the listener before setting checked state, otherwise recycled
+		// rows would fire the previous row's toggle callback
+		holder.setDefault.setOnCheckedChangeListener(null);
+		holder.setDefault.setChecked(profile == def);
+		holder.setDefault.setOnCheckedChangeListener((button, isChecked) -> {
+			if (listener != null) {
+				listener.onDefaultToggled(profile, isChecked);
+			}
+		});
+		// the switch is focusable and clickable, which steals touches from the
+		// row: keep the long-press context menu working over the whole row
+		holder.setDefault.setLongClickable(false);
 
 		return view;
 	}
@@ -100,7 +111,18 @@ public class ProfilesAdapter extends BaseAdapter {
 		return def;
 	}
 
+	interface OnDefaultToggledListener {
+		void onDefaultToggled(Profile profile, boolean isChecked);
+	}
+
+	private OnDefaultToggledListener listener;
+
+	void setOnDefaultToggledListener(OnDefaultToggledListener listener) {
+		this.listener = listener;
+	}
+
 	private static class ViewHolder {
 		TextView name;
+		Switch setDefault;
 	}
 }

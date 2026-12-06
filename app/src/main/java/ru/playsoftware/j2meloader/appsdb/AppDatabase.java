@@ -16,19 +16,68 @@
 
 package ru.playsoftware.j2meloader.appsdb;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import ru.playsoftware.j2meloader.EmulatorApplication;
 import ru.playsoftware.j2meloader.applist.AppItem;
 
-@Database(entities = {AppItem.class}, version = 1, exportSchema = false)
+@Database(entities = {AppItem.class}, version = 6, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
+
+	private static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+		@Override
+		public void migrate(@NonNull SupportSQLiteDatabase database) {
+			database.execSQL("ALTER TABLE apps ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0");
+			database.execSQL("ALTER TABLE apps ADD COLUMN playtimeMs INTEGER NOT NULL DEFAULT 0");
+			database.execSQL("ALTER TABLE apps ADD COLUMN lastPlayed INTEGER NOT NULL DEFAULT 0");
+		}
+	};
+
+	private static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+		@Override
+		public void migrate(@NonNull SupportSQLiteDatabase database) {
+			database.execSQL("ALTER TABLE apps ADD COLUMN favoritedAt INTEGER NOT NULL DEFAULT 0");
+		}
+	};
+
+	private static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+		@Override
+		public void migrate(@NonNull SupportSQLiteDatabase database) {
+			database.execSQL("ALTER TABLE apps ADD COLUMN jarSize INTEGER NOT NULL DEFAULT 0");
+			// 4 == SIZE_BUCKET_UNKNOWN: backfilled on next reinstall
+			database.execSQL("ALTER TABLE apps ADD COLUMN sizeBucket INTEGER NOT NULL DEFAULT 4");
+		}
+	};
+
+	private static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+		@Override
+		public void migrate(@NonNull SupportSQLiteDatabase database) {
+			// source file name, used to instantly skip already installed
+			// files during batch installs; NULL for rows installed before
+			// this column existed (backfilled on the next batch pass)
+			database.execSQL("ALTER TABLE apps ADD COLUMN srcName TEXT");
+		}
+	};
+
+	private static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+		@Override
+		public void migrate(@NonNull SupportSQLiteDatabase database) {
+			// install timestamp; 0 for rows installed before this column
+			// existed (backfilled from the mtime of the installed jar copy)
+			database.execSQL("ALTER TABLE apps ADD COLUMN installedAt INTEGER NOT NULL DEFAULT 0");
+		}
+	};
 
 	public abstract AppItemDao appItemDao();
 
 	static synchronized AppDatabase open(String path) {
-		return Room.databaseBuilder(EmulatorApplication.getInstance(), AppDatabase.class, path).build();
+		return Room.databaseBuilder(EmulatorApplication.getInstance(), AppDatabase.class, path)
+				.addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+				.build();
 	}
 }

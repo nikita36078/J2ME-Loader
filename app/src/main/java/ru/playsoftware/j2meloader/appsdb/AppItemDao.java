@@ -65,4 +65,48 @@ public interface AppItemDao {
 
 	@Query("SELECT * FROM apps WHERE id = :id")
 	AppItem get(int id);
+
+	/**
+	 * Toggles favorite state and records the moment it was favorited
+	 * (reset to 0 when unfavorited), so favorites can be ordered by time.
+	 */
+	@Query("UPDATE apps SET favorite = :favorite, "
+			+ "favoritedAt = CASE WHEN :favorite THEN :now ELSE 0 END WHERE id = :id")
+	Completable setFavorite(int id, boolean favorite, long now);
+
+	/**
+	 * Accumulate playtime stats directly in SQL, so that writes from the
+	 * emulator process and updates from the main process never overwrite
+	 * each other with stale entity data.
+	 */
+	@Query("UPDATE apps SET playtimeMs = playtimeMs + :deltaMs, "
+			+ "lastPlayed = :now WHERE path = :path")
+	int addPlaytime(String path, long deltaMs, long now);
+
+	/**
+	 * Rows installed before the jarSize column existed (value 0), used for
+	 * the one-time size backfill run in the background on startup.
+	 */
+	@Query("SELECT * FROM apps WHERE jarSize = 0")
+	List<AppItem> getWithoutJarSize();
+
+	@Query("UPDATE apps SET jarSize = :size, sizeBucket = :bucket WHERE id = :id")
+	void updateJarSize(int id, long size, int bucket);
+
+	/**
+	 * Source file keys ("lowercase name|size") of all installed apps, used to
+	 * instantly skip already installed files at the start of a batch install.
+	 */
+	@Query("SELECT srcName FROM apps WHERE srcName IS NOT NULL")
+	List<String> getSrcNames();
+
+	/**
+	 * Rows installed before the installedAt column existed (value 0), used
+	 * for the one-time backfill run in the background on startup.
+	 */
+	@Query("SELECT * FROM apps WHERE installedAt = 0")
+	List<AppItem> getWithoutInstalledAt();
+
+	@Query("UPDATE apps SET installedAt = :at WHERE id = :id")
+	void updateInstalledAt(int id, long at);
 }

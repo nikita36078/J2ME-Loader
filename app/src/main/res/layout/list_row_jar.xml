@@ -64,6 +64,30 @@
                 android:textSize="12sp"
                 tools:text="1.0.254" />
         </LinearLayout>
+
+        <!-- Playtime / last played stats -->
+        <TextView
+            android:id="@+id/list_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textAppearance="?android:textAppearance"
+            android:textColor="?textColorSecondary"
+            android:textSize="12sp"
+            android:visibility="gone"
+            tools:text="Played 1h 23m · Last played 2 days ago"
+            tools:visibility="visible" />
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/list_favorite"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="8dp"
+        android:src="@drawable/ic_star_filled"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:contentDescription="@string/action_context_favorite" />
 
 </ru.playsoftware.j2meloader.applist.AppItemLayout>

@@ -11,12 +11,48 @@
     android:focusable="true"
     tools:showIn="@layout/fragment_apps_list">
 
-    <ImageView
-        android:id="@+id/list_image"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:scaleType="centerCrop"
-        tools:src="@mipmap/ic_launcher" />
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/list_image"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:scaleType="centerCrop"
+            tools:src="@mipmap/ic_launcher" />
+
+        <ImageView
+            android:id="@+id/list_favorite"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="top|end"
+            android:src="@drawable/ic_star_filled"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:contentDescription="@string/action_context_favorite" />
+
+        <!-- "NEW" bubble on never-played games; when the star is also shown
+             the adapter moves it to bottom|end so the two never overlap -->
+        <TextView
+            android:id="@+id/list_new"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:background="@drawable/badge_new_bg"
+            android:minWidth="20dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:gravity="center"
+            android:textColor="@android:color/white"
+            android:textSize="8sp"
+            android:textStyle="bold"
+            android:text="@string/badge_new"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/list_title"
@@ -24,8 +60,10 @@
         android:layout_height="wrap_content"
         android:textAppearance="?android:textAppearance"
         android:gravity="center"
-        android:textSize="15sp"
+        android:textSize="12sp"
         android:textStyle="bold"
+        android:maxLines="2"
+        android:ellipsize="end"
         tools:text="Example MIDlet Name" />
 
 </ru.playsoftware.j2meloader.applist.AppItemLayout>

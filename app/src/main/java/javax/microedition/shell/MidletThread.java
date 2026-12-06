@@ -50,27 +50,51 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 	private static MidletThread instance;
 	private final MicroLoader microLoader;
 	private final String mainClass;
+	private final String appPath;
 	private MIDlet midlet;
 	private final Handler handler;
 	private int state;
+	/** when the MIDlet entered foreground, 0 when not running; guarded by state */
+	private long foregroundSince;
 
-	private MidletThread(MicroLoader microLoader, String mainClass) {
+	private MidletThread(MicroLoader microLoader, String mainClass, String appPath) {
 		super("MidletMain");
 		this.microLoader = microLoader;
 		this.mainClass = mainClass;
+		this.appPath = appPath;
 		start();
 		handler = new Handler(getLooper(), this);
 		handler.obtainMessage(INIT).sendToTarget();
 	}
 
-	static void create(MicroLoader microLoader, String mainClass) {
-		instance = new MidletThread(microLoader, mainClass);
+	static void create(MicroLoader microLoader, String mainClass, String appPath) {
+		instance = new MidletThread(microLoader, mainClass, appPath);
+	}
+
+	/**
+	 * Writes the elapsed foreground time into the apps db synchronously.
+	 * Only ever called from background threads (MidletThread handler or the
+	 * destroy path) - never from the main thread, because Room forbids
+	 * main-thread IO and the process may be killed before an async write lands.
+	 */
+	private void commitForegroundTime() {
+		if (foregroundSince == 0) {
+			return;
+		}
+		long delta = System.currentTimeMillis() - foregroundSince;
+		foregroundSince = 0;
+		ru.playsoftware.j2meloader.appsdb.PlayStats.recordSessionSync(appPath, delta);
 	}
 
 	public static void notifyDestroyed() {
 		Thread.setDefaultUncaughtExceptionHandler(uncaughtExceptionHandler);
 		if (instance != null) {
 			instance.state = DESTROYED;
+			// drain stats before the process dies: the async write from
+			// Activity.onPause may not have landed yet, and killProcess
+			// below would silently discard it
+			instance.commitForegroundTime();
+			ru.playsoftware.j2meloader.appsdb.PlayStats.flush();
 		}
 		MicroActivity activity = ContextHolder.getActivity();
 		if (activity != null) {
@@ -105,6 +129,13 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
+			// last-resort stats save: the DESTROY handler may still be stuck
+			// inside midlet.destroyApp when this timer fires
+			MidletThread self = instance;
+			if (self != null) {
+				self.commitForegroundTime();
+			}
+			ru.playsoftware.j2meloader.appsdb.PlayStats.flush();
 			Process.killProcess(Process.myPid());
 		}, "ForceDestroyTimer").start();
 		MicroActivity activity = ContextHolder.getActivity();
@@ -141,6 +172,7 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 				}
 				try {
 					state = STARTED;
+					foregroundSince = System.currentTimeMillis();
 					midlet.startApp();
 				} catch (MIDletStateChangeException e) {
 					state = PAUSED;
@@ -155,6 +187,7 @@ public class MidletThread extends HandlerThread implements Handler.Callback {
 					break;
 				}
 				try {
+					commitForegroundTime();
 					midlet.pauseApp();
 					state = PAUSED;
 				} catch (Throwable t) {

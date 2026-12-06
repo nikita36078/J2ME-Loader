@@ -89,6 +89,16 @@ public class ProfilesActivity extends BaseActivity implements EditNameDialog.Cal
 		registerForContextMenu(listView);
 		adapter = new ProfilesAdapter(getLayoutInflater(), profiles);
 		listView.setAdapter(adapter);
+		adapter.setOnDefaultToggledListener((profile, isChecked) -> {
+			if (isChecked) {
+				preferences.edit().putString(PREF_DEFAULT_PROFILE, profile.getName()).apply();
+				adapter.setDefault(profile);
+			} else if (adapter.getDefault() == profile) {
+				// the default mark is optional: switching off just clears it
+				preferences.edit().remove(PREF_DEFAULT_PROFILE).apply();
+				adapter.setDefault(null);
+			}
+		});
 		final String def = preferences.getString(PREF_DEFAULT_PROFILE, null);
 		if (def != null) {
 			for (int i = profiles.size() - 1; i >= 0; i--) {
@@ -154,6 +164,11 @@ public class ProfilesActivity extends BaseActivity implements EditNameDialog.Cal
 			EditNameDialog.newInstance(getString(R.string.enter_new_name), index, profile.getName())
 					.show(getSupportFragmentManager(), "alert_rename_profile");
 		} else if (itemId == R.id.action_context_delete) {
+			if (adapter.getDefault() == profile) {
+				// deleted profile can no longer be the default
+				preferences.edit().remove(PREF_DEFAULT_PROFILE).apply();
+				adapter.setDefault(null);
+			}
 			profile.delete();
 			adapter.removeItem(index);
 		}
@@ -167,9 +182,10 @@ public class ProfilesActivity extends BaseActivity implements EditNameDialog.Cal
 			return;
 		}
 		Profile profile = adapter.getItem(id);
+		boolean wasDefault = adapter.getDefault() == profile;
 		profile.renameTo(newName);
 		adapter.notifyDataSetChanged();
-		if (adapter.getDefault() == profile) {
+		if (wasDefault) {
 			preferences.edit().putString(PREF_DEFAULT_PROFILE, newName).apply();
 		}
 	}

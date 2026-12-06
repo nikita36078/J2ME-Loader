@@ -29,21 +29,36 @@ import androidx.sqlite.db.SupportSQLiteQuery;
 import ru.playsoftware.j2meloader.EmulatorApplication;
 import ru.playsoftware.j2meloader.R;
 
-class MutableSortSQLiteQuery implements SupportSQLiteQuery {
+public class MutableSortSQLiteQuery implements SupportSQLiteQuery {
 	private static final String SELECT = "SELECT * FROM apps ORDER BY ";
+	/** favorites are always pinned first, ordered by the time they were favorited */
+	private static final String FAVORITES_FIRST = "favorite DESC, favoritedAt DESC, ";
+	/** default: recently played first (favorites are pinned on top of everything) */
+	public static final int SORT_DEFAULT = 3 | 0x80000000;
 	private final String[] orderTerms;
 	private int sortVariant;
 
 	MutableSortSQLiteQuery() {
 		Context context = EmulatorApplication.getInstance();
 		SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+		orderTerms = context.getResources().getStringArray(R.array.pref_app_sort_values);
 		try {
-			sortVariant = preferences.getInt(PREF_APP_SORT, 0);
+			sortVariant = sanitize(preferences.getInt(PREF_APP_SORT, SORT_DEFAULT));
 		} catch (Exception e) {
 			sortVariant = preferences.getString(PREF_APP_SORT, "name").equals("name") ? 0 : 1;
 			preferences.edit().putInt(PREF_APP_SORT, sortVariant).apply();
 		}
-		orderTerms = context.getResources().getStringArray(R.array.pref_app_sort_values);
+	}
+
+	/**
+	 * Sort options were removed in newer versions; map stale stored variants
+	 * onto the default so the ORDER BY template index stays in range.
+	 */
+	private int sanitize(int variant) {
+		if ((variant & 0x7FFFFFFF) >= orderTerms.length) {
+			variant = SORT_DEFAULT | (variant & 0x80000000);
+		}
+		return variant;
 	}
 
 	@NonNull
@@ -51,7 +66,7 @@ class MutableSortSQLiteQuery implements SupportSQLiteQuery {
 	public String getSql() {
 		int sortVariant = this.sortVariant;
 		String order = sortVariant >= 0 ? " ASC" : " DESC";
-		return SELECT + String.format(orderTerms[sortVariant & 0x7FFFFFFF], order);
+		return SELECT + FAVORITES_FIRST + String.format(orderTerms[sortVariant & 0x7FFFFFFF], order);
 	}
 
 	@Override
@@ -64,6 +79,7 @@ class MutableSortSQLiteQuery implements SupportSQLiteQuery {
 	}
 
 	boolean setSort(int variant) {
+		variant = sanitize(variant);
 		if (variant == sortVariant) {
 			return false;
 		}

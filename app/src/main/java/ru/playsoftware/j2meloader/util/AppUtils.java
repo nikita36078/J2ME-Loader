@@ -124,10 +124,15 @@ public class AppUtils {
 	}
 
 	public static void updateDb(AppRepository appRepository, List<AppItem> items) {
-		File tmp = new File(Config.getAppDir(), ".tmp");
-		if (tmp.exists()) {
+		// leftover temp dirs from interrupted installs, uniquely named
+		// ".tmp", ".tmp1", ".tmp2", ... (see AppInstaller.TMP_SEQ)
+		File[] tmpDirs = new File(Config.getAppDir()).listFiles(
+				(dir, name) -> name.startsWith(".tmp"));
+		if (tmpDirs != null) {
 			// TODO: 30.07.2021 incomplete installation - maybe can continue?
-			FileUtils.deleteDirectory(tmp);
+			for (File tmp : tmpDirs) {
+				FileUtils.deleteDirectory(tmp);
+			}
 		}
 		String[] appFolders = new File(Config.getAppDir()).list();
 		if (appFolders == null || appFolders.length == 0) {

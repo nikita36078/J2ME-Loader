@@ -38,6 +38,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.jar.JarFile;
 
 import io.reactivex.Single;
@@ -61,6 +62,15 @@ public class AppInstaller {
 	static final int STATUS_NEED_JAD = 4;
 	static final int STATUS_SUCCESS = 5;
 
+	/**
+	 * Sequence for the temp dir name. A cancelled install keeps running on
+	 * its computation thread after the disposable is disposed; a fixed ".tmp"
+	 * name would let that zombie thread steal the temp dir of a newly started
+	 * install (its renameTo would move the new batch's files into the old
+	 * game's dir). Unique names make zombie and live installs independent.
+	 */
+	private static final AtomicInteger TMP_SEQ = new AtomicInteger();
+
 	private final int id;
 	private final Application context;
 	private final AppRepository appRepository;
@@ -75,21 +85,37 @@ public class AppInstaller {
 	private File tmpDir;
 	private AppItem currentApp;
 	private File srcFile;
+	/** display name of the source file being installed (for the dedup key) */
+	private final String srcFileName;
 
-	AppInstaller(String path, Uri uri, Application context, AppRepository appRepository) {
+	AppInstaller(String path, Uri uri, String srcFileName, Application context, AppRepository appRepository) {
 		id = -1;
 		this.appRepository = appRepository;
 		if (path != null) srcFile = new File(path);
 		this.uri = uri;
+		this.srcFileName = srcFileName;
 		this.context = context;
 		this.cacheDir = new File(context.getCacheDir(), "installer");
 	}
 
 	public AppInstaller(int id, Application context, AppRepository appRepository) {
 		this.id = id;
+		this.srcFileName = null;
 		this.context = context;
 		this.appRepository = appRepository;
 		this.cacheDir = new File(context.getCacheDir(), "installer");
+	}
+
+	/**
+	 * Dedup key for a source file: lower-case base name (extension stripped)
+	 * plus the original JAR size, so the same game found again in a folder
+	 * scan can be skipped without parsing the manifest.
+	 */
+	public static String srcKey(String displayName, long size) {
+		String lower = displayName.toLowerCase();
+		int dot = lower.lastIndexOf('.');
+		String base = dot > 0 ? lower.substring(0, dot) : lower;
+		return base + "|" + size;
 	}
 
 	Descriptor getNewDescriptor() {
@@ -275,7 +301,7 @@ public class AppInstaller {
 		if (!cacheDir.exists() && !cacheDir.mkdirs()) {
 			throw new ConverterException("Can't create cache dir");
 		}
-		tmpDir = new File(targetDir.getParent(), ".tmp");
+		tmpDir = new File(targetDir.getParent(), ".tmp" + TMP_SEQ.incrementAndGet());
 		if (!tmpDir.isDirectory() && !tmpDir.mkdirs())
 			throw new ConverterException("Can't create directory: '" + targetDir + "'");
 		if (srcJar == null) {
@@ -292,6 +318,12 @@ public class AppInstaller {
 					"--output=" + tmpDir + Config.MIDLET_DEX_FILE,
 					srcJar.getAbsolutePath()});
 		} catch (Throwable e) {
+			// the flow was cancelled (batch abort): the caller disposed the
+			// emitter, so raising an error here would be undeliverable and
+			// crash the process - exit quietly instead
+			if (emitter.isDisposed()) {
+				return;
+			}
 			throw new ConverterException("Dexing error", e);
 		}
 		if (manifest != null) {
@@ -313,19 +345,50 @@ public class AppInstaller {
 			}
 		}
 		newDesc.writeTo(new File(tmpDir, Config.MIDLET_MANIFEST_FILE));
+		// last cancellation checkpoint: if the batch was cancelled while we
+		// were dexing, never touch the real app dir and never insert a ghost
+		// record into the db - drop the temp dir and exit quietly
+		if (emitter.isDisposed()) {
+			FileUtils.deleteDirectory(tmpDir);
+			return;
+		}
 		FileUtils.deleteDirectory(targetDir);
 		if (!tmpDir.renameTo(targetDir)) {
+			// quiet exit on cancellation, same reason as the dexing path above
+			if (emitter.isDisposed()) {
+				return;
+			}
 			throw new ConverterException("Can't move '" + tmpDir + "' to '" + targetDir + "'");
 		}
 		String name = newDesc.getName();
 		String vendor = newDesc.getVendor();
 		AppItem app = new AppItem(appDirName, name, vendor, newDesc.getVersion());
+		// original (downloaded) JAR size, used by the category view
+		long jarSize = srcJar.length();
+		if (currentApp != null && jarSize == 0) {
+			jarSize = currentApp.getJarSize();
+		}
+		app.setJarSize(jarSize);
+		// remember the source file key so batch installs can skip it later
+		if (srcFileName != null) {
+			app.setSrcName(srcKey(srcFileName, jarSize));
+		} else if (currentApp != null) {
+			app.setSrcName(currentApp.getSrcName());
+		}
+		// stamp new installs; updates keep the original install time
+		app.setInstalledAt(currentApp != null ? currentApp.getInstalledAt()
+				: System.currentTimeMillis());
 		if (icon != null) {
 			app.setImagePathExt(Config.MIDLET_ICON_FILE);
 		}
 		if (currentApp != null) {
 			app.setId(currentApp.getId());
 			app.setTitle(currentApp.getTitle());
+			// preserve play stats and favorites across reinstall/update
+			app.setFavorite(currentApp.isFavorite());
+			app.setFavoritedAt(currentApp.getFavoritedAt());
+			app.setPlaytimeMs(currentApp.getPlaytimeMs());
+			app.setLastPlayed(currentApp.getLastPlayed());
 			String path = currentApp.getPath();
 			if (!path.equals(appDirName)) {
 				File rms = new File(Config.getDataDir(), path);
@@ -486,5 +549,13 @@ public class AppInstaller {
 
 	public AppItem getExistsApp() {
 		return currentApp;
+	}
+
+	/**
+	 * Source key recorded for the app installed by the last {@link #install}
+	 * call, or null if none was recorded.
+	 */
+	String getRecordedSrcKey() {
+		return currentApp == null ? null : currentApp.getSrcName();
 	}
 }

@@ -158,7 +158,13 @@ public class InstallerDialog extends DialogFragment {
 	}
 
 	private void installApp(String path, Uri uri) {
-		installer = new AppInstaller(path, uri, requireActivity().getApplication(), appRepository);
+		String srcName = null;
+		if (uri != null) {
+			srcName = FileUtils.getDisplayName(requireActivity(), uri);
+		} else if (path != null) {
+			srcName = new java.io.File(path).getName();
+		}
+		installer = new AppInstaller(path, uri, srcName, requireActivity().getApplication(), appRepository);
 		btnClose.setOnClickListener(v -> {
 			installer.deleteTemp();
 			installer.clearCache();

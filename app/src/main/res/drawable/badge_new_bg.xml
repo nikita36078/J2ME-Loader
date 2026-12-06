@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pill background for the "NEW" bubble on never-played grid icons -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/colorAccent" />
+    <corners android:radius="7dp" />
+</shape>

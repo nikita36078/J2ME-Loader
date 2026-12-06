@@ -6,24 +6,66 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@android:id/list"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-        tools:spanCount="4"
-        tools:itemCount="12"
-        tools:listitem="@layout/list_row_grid_jar"/>
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@android:id/empty"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="10dp"
-        android:text="@string/no_data_for_display"
-        android:textSize="18sp"
-        tools:visibility="gone" />
+        <!-- dimension chips for the category view -->
+        <LinearLayout
+            android:id="@+id/category_chips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/chip_favorite"
+                style="@style/CategoryChip"
+                android:text="@string/category_dim_favorite" />
+
+            <TextView
+                android:id="@+id/chip_vendor"
+                style="@style/CategoryChip"
+                android:text="@string/category_dim_vendor" />
+
+            <TextView
+                android:id="@+id/chip_size"
+                style="@style/CategoryChip"
+                android:text="@string/category_dim_size" />
+
+            <TextView
+                android:id="@+id/chip_play"
+                style="@style/CategoryChip"
+                android:text="@string/category_dim_play" />
+        </LinearLayout>
+
+        <!-- inside the LinearLayout so it sits below the chips row and never overlaps it -->
+        <TextView
+            android:id="@android:id/empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:text="@string/no_data_for_display"
+            android:textSize="18sp"
+            tools:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@android:id/list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+            tools:spanCount="4"
+            tools:itemCount="12"
+            tools:listitem="@layout/list_row_grid_jar"/>
+    </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/floating_action_button"
