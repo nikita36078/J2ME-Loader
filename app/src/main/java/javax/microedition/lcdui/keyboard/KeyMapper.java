@@ -41,6 +41,10 @@ public class KeyMapper {
 	public static final int AXIS_RIGHT_STICK_RIGHT = -104;
 	public static final int AXIS_LEFT_TRIGGER = -105;
 	public static final int AXIS_RIGHT_TRIGGER = -106;
+	public static final int AXIS_LEFT_STICK_UP = -107;
+	public static final int AXIS_LEFT_STICK_DOWN = -108;
+	public static final int AXIS_LEFT_STICK_LEFT = -109;
+	public static final int AXIS_LEFT_STICK_RIGHT = -110;
 
 	public static final int STICK_UP = 1;
 	public static final int STICK_DOWN = 2;
@@ -48,6 +52,18 @@ public class KeyMapper {
 	public static final int STICK_RIGHT = 8;
 	public static final int TRIGGER_LEFT = 16;
 	public static final int TRIGGER_RIGHT = 32;
+	public static final int LEFT_STICK_UP = 64;
+	public static final int LEFT_STICK_DOWN = 128;
+	public static final int LEFT_STICK_LEFT = 256;
+	public static final int LEFT_STICK_RIGHT = 512;
+
+	private static final int[] AXIS_KEY_CODES = {
+			AXIS_RIGHT_STICK_UP, AXIS_RIGHT_STICK_DOWN,
+			AXIS_RIGHT_STICK_LEFT, AXIS_RIGHT_STICK_RIGHT,
+			AXIS_LEFT_TRIGGER, AXIS_RIGHT_TRIGGER,
+			AXIS_LEFT_STICK_UP, AXIS_LEFT_STICK_DOWN,
+			AXIS_LEFT_STICK_LEFT, AXIS_LEFT_STICK_RIGHT
+	};
 
 	private static final float STICK_THRESHOLD = 0.5f;
 	private static final float TRIGGER_THRESHOLD = 0.5f;
@@ -248,24 +264,21 @@ public class KeyMapper {
 			axisX = MotionEvent.AXIS_Z;
 			axisY = MotionEvent.AXIS_RZ;
 		}
-		return makeStickMask(event.getAxisValue(axisX), event.getAxisValue(axisY));
+		return makeDirectionMask(event.getAxisValue(axisX), event.getAxisValue(axisY),
+				STICK_UP, STICK_DOWN, STICK_LEFT, STICK_RIGHT);
 	}
 
+	public static int getLeftStickMask(MotionEvent event) {
+		return makeDirectionMask(event.getAxisValue(MotionEvent.AXIS_X),
+				event.getAxisValue(MotionEvent.AXIS_Y),
+				LEFT_STICK_UP, LEFT_STICK_DOWN, LEFT_STICK_LEFT, LEFT_STICK_RIGHT);
+	}
 	public static int getRightStickDirection(MotionEvent event) {
-		int mask = getRightStickMask(event);
-		if ((mask & STICK_UP) != 0) {
-			return AXIS_RIGHT_STICK_UP;
-		}
-		if ((mask & STICK_DOWN) != 0) {
-			return AXIS_RIGHT_STICK_DOWN;
-		}
-		if ((mask & STICK_LEFT) != 0) {
-			return AXIS_RIGHT_STICK_LEFT;
-		}
-		if ((mask & STICK_RIGHT) != 0) {
-			return AXIS_RIGHT_STICK_RIGHT;
-		}
-		return 0;
+		return getDirection(getRightStickMask(event));
+	}
+
+	public static int getLeftStickDirection(MotionEvent event) {
+		return getDirection(getLeftStickMask(event));
 	}
 
 	public static int getTriggerMask(MotionEvent event) {
@@ -280,14 +293,23 @@ public class KeyMapper {
 	}
 
 	public static int getTriggerDirection(MotionEvent event) {
-		int mask = getTriggerMask(event);
-		if ((mask & TRIGGER_LEFT) != 0) {
-			return AXIS_LEFT_TRIGGER;
+		return getDirection(getTriggerMask(event));
+	}
+
+	public static int getDirection(int mask) {
+		if (mask == 0) {
+			return 0;
 		}
-		if ((mask & TRIGGER_RIGHT) != 0) {
-			return AXIS_RIGHT_TRIGGER;
-		}
-		return 0;
+		int index = Integer.numberOfTrailingZeros(Integer.lowestOneBit(mask));
+		return index < AXIS_KEY_CODES.length ? AXIS_KEY_CODES[index] : 0;
+	}
+
+	public static int getAxisKeyCount() {
+		return AXIS_KEY_CODES.length;
+	}
+
+	public static int getAxisKeyCode(int index) {
+		return AXIS_KEY_CODES[index];
 	}
 
 	private static boolean isTriggerPressed(MotionEvent event, int primaryAxis, int fallbackAxis) {
@@ -317,17 +339,17 @@ public class KeyMapper {
 		return range != null && range.getMax() > range.getMin();
 	}
 
-	private static int makeStickMask(float x, float y) {
+	private static int makeDirectionMask(float x, float y, int up, int down, int left, int right) {
 		int mask = 0;
 		if (y <= -STICK_THRESHOLD) {
-			mask |= STICK_UP;
+			mask |= up;
 		} else if (y >= STICK_THRESHOLD) {
-			mask |= STICK_DOWN;
+			mask |= down;
 		}
 		if (x <= -STICK_THRESHOLD) {
-			mask |= STICK_LEFT;
+			mask |= left;
 		} else if (x >= STICK_THRESHOLD) {
-			mask |= STICK_RIGHT;
+			mask |= right;
 		}
 		return mask;
 	}
@@ -347,6 +369,12 @@ public class KeyMapper {
 		layoutType = params.keyCodesLayout;
 		SparseIntArray map = getDefaultKeyMap();
 		SparseIntArray customKeyMap = params.keyMappings;
+
+		// Temporary mapping for left stick
+		map.put(AXIS_LEFT_STICK_LEFT, KEY_LEFT);
+		map.put(AXIS_LEFT_STICK_RIGHT, KEY_RIGHT);
+		map.put(AXIS_LEFT_STICK_UP, KEY_UP);
+		map.put(AXIS_LEFT_STICK_DOWN, KEY_DOWN);
 		if (customKeyMap != null) {
 			for (int i = 0, size = customKeyMap.size(); i < size; i++) {
 				map.put(customKeyMap.keyAt(i), customKeyMap.valueAt(i));

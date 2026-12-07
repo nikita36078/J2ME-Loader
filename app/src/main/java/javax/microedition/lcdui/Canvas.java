@@ -300,6 +300,7 @@ public abstract class Canvas extends Displayable {
 			return false;
 		}
 		return setGamepadAxisMask(KeyMapper.getRightStickMask(event) |
+				KeyMapper.getLeftStickMask(event) |
 				KeyMapper.getTriggerMask(event));
 	}
 
@@ -309,23 +310,10 @@ public abstract class Canvas extends Displayable {
 		if (changed == 0) {
 			return false;
 		}
-		if ((changed & KeyMapper.STICK_UP) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_UP, (mask & KeyMapper.STICK_UP) != 0);
-		}
-		if ((changed & KeyMapper.STICK_DOWN) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_DOWN, (mask & KeyMapper.STICK_DOWN) != 0);
-		}
-		if ((changed & KeyMapper.STICK_LEFT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_LEFT, (mask & KeyMapper.STICK_LEFT) != 0);
-		}
-		if ((changed & KeyMapper.STICK_RIGHT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_STICK_RIGHT, (mask & KeyMapper.STICK_RIGHT) != 0);
-		}
-		if ((changed & KeyMapper.TRIGGER_LEFT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_LEFT_TRIGGER, (mask & KeyMapper.TRIGGER_LEFT) != 0);
-		}
-		if ((changed & KeyMapper.TRIGGER_RIGHT) != 0) {
-			postGamepadKey(KeyMapper.AXIS_RIGHT_TRIGGER, (mask & KeyMapper.TRIGGER_RIGHT) != 0);
+		for (int i = 0, bit = 1, count = KeyMapper.getAxisKeyCount(); i < count; i++, bit <<= 1) {
+			if ((changed & bit) != 0) {
+				postGamepadKey(KeyMapper.getAxisKeyCode(i), (mask & bit) != 0);
+			}
 		}
 		return true;
 	}

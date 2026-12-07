@@ -197,6 +197,10 @@ public class KeyMapperActivity extends BaseActivity implements View.OnClickListe
 			case KeyMapper.AXIS_RIGHT_STICK_RIGHT -> "AXIS_RIGHT_STICK_RIGHT";
 			case KeyMapper.AXIS_LEFT_TRIGGER -> "AXIS_LEFT_TRIGGER";
 			case KeyMapper.AXIS_RIGHT_TRIGGER -> "AXIS_RIGHT_TRIGGER";
+			case KeyMapper.AXIS_LEFT_STICK_UP -> "AXIS_LEFT_STICK_UP";
+			case KeyMapper.AXIS_LEFT_STICK_DOWN -> "AXIS_LEFT_STICK_DOWN";
+			case KeyMapper.AXIS_LEFT_STICK_LEFT -> "AXIS_LEFT_STICK_LEFT";
+			case KeyMapper.AXIS_LEFT_STICK_RIGHT -> "AXIS_LEFT_STICK_RIGHT";
 			default -> KeyEvent.keyCodeToString(keyCode);
 		};
 	}
@@ -307,6 +311,9 @@ public class KeyMapperActivity extends BaseActivity implements View.OnClickListe
 			int axisKey = KeyMapper.getTriggerDirection(event);
 			if (axisKey == 0) {
 				axisKey = KeyMapper.getRightStickDirection(event);
+			}
+			if (axisKey == 0) {
+				axisKey = KeyMapper.getLeftStickDirection(event);
 			}
 			if (axisKey != 0) {
 				deleteDuplicates(canvasKey);
