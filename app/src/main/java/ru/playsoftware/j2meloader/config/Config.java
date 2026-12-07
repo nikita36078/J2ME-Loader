@@ -146,6 +146,13 @@ public class Config {
 					context, ConfigActivity.class);
 			intent.putExtra(KEY_MIDLET_NAME, name);
 			intent.putExtra(KEY_START_ARGUMENTS, arguments);
+			// a not-yet-configured game is launched straight from the default
+			// profile when one is selected: the profile is copied into the
+			// game's own config dir and the game starts without opening the
+			// settings screen first (long-press -> Settings still customizes)
+			if (!showSettings && !file.exists() && hasDefaultProfile(context)) {
+				intent.putExtra(EXTRA_AUTO_START, true);
+			}
 			context.startActivity(intent);
 		} else {
 			Intent intent = new Intent(Intent.ACTION_DEFAULT, Uri.parse(path),
@@ -154,6 +161,11 @@ public class Config {
 			intent.putExtra(KEY_START_ARGUMENTS, arguments);
 			context.startActivity(intent);
 		}
+	}
+
+	private static boolean hasDefaultProfile(Context context) {
+		return PreferenceManager.getDefaultSharedPreferences(context)
+				.getString(PREF_DEFAULT_PROFILE, null) != null;
 	}
 
 	private static void initDirs(String path) {

@@ -19,7 +19,9 @@ package ru.playsoftware.j2meloader.config;
 
 import static ru.playsoftware.j2meloader.util.Constants.ACTION_EDIT;
 import static ru.playsoftware.j2meloader.util.Constants.ACTION_EDIT_PROFILE;
+import static ru.playsoftware.j2meloader.util.Constants.EXTRA_AUTO_START;
 import static ru.playsoftware.j2meloader.util.Constants.KEY_MIDLET_NAME;
+import static ru.playsoftware.j2meloader.util.Constants.KEY_START_ARGUMENTS;
 import static ru.playsoftware.j2meloader.util.Constants.PREF_DEFAULT_PROFILE;
 
 import android.annotation.SuppressLint;
@@ -133,7 +135,11 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		Intent intent = getIntent();
 		String action = intent.getAction();
 		isProfile = ACTION_EDIT_PROFILE.equals(action);
-		needShow = isProfile || ACTION_EDIT.equals(action);
+		// auto-start: a not-yet-configured game is seeded from the default
+		// profile (see Config.startApp) and launched without showing this
+		// screen; the game still gets its own config dir, one per game
+		boolean autoStart = intent.getBooleanExtra(EXTRA_AUTO_START, false);
+		needShow = (isProfile || ACTION_EDIT.equals(action)) && !autoStart;
 		String path = intent.getDataString();
 		if (path == null) {
 			needShow = false;
@@ -894,6 +900,7 @@ public class ConfigActivity extends BaseActivity implements View.OnClickListener
 		Intent i = new Intent(this, MicroActivity.class);
 		i.setData(getIntent().getData());
 		i.putExtra(KEY_MIDLET_NAME, getIntent().getStringExtra(KEY_MIDLET_NAME));
+		i.putExtra(KEY_START_ARGUMENTS, getIntent().getStringExtra(KEY_START_ARGUMENTS));
 		startActivity(i);
 		finish();
 	}
