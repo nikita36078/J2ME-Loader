@@ -192,9 +192,14 @@ public class BackupActivity extends BaseActivity {
 	private void onBackupError(Throwable throwable, int messageRes) {
 		Log.e(TAG, "Backup operation failed", throwable);
 		dismissProgress();
+		int textRes = switch (throwable) {
+			case BackupCorruptedException e -> R.string.backup_import_db_corrupt;
+			case BackupUnsupportedException e -> R.string.backup_import_unsupported;
+			default -> messageRes;
+		};
 		new AlertDialog.Builder(this)
 				.setTitle(R.string.error)
-				.setMessage(messageRes)
+				.setMessage(textRes)
 				.setPositiveButton(android.R.string.ok, null)
 				.show();
 	}
