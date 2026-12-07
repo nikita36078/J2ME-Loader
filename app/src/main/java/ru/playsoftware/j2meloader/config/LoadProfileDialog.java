@@ -109,9 +109,11 @@ public class LoadProfileDialog extends DialogFragment {
 		final Profile profile = profiles.get(pos);
 		final boolean hasConfig = profile.hasConfig() || profile.hasOldConfig();
 		final boolean hasVk = profile.hasKeyLayout();
-		binding.cbConfig.setEnabled(hasConfig && hasVk);
+		// config and key layout are loaded independently by ProfilesManager.load,
+		// so each checkbox should only depend on its own file being present
+		binding.cbConfig.setEnabled(hasConfig);
 		binding.cbConfig.setChecked(hasConfig);
-		binding.cbKeyboard.setEnabled(hasVk && hasConfig);
+		binding.cbKeyboard.setEnabled(hasVk);
 		binding.cbKeyboard.setChecked(hasVk);
 	}
 
