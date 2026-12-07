@@ -276,6 +276,8 @@
     <string name="dash_total_playtime">Total play time</string>
     <string name="dash_played_pct">Played · %1$s</string>
     <string name="dash_activity">Activity</string>
+    <string name="dash_heatmap_less">Less</string>
+    <string name="dash_heatmap_more">More</string>
     <string name="dash_top_playtime">Longest played</string>
     <string name="dash_recent_favorite">Recently favorited</string>
     <string name="dash_recent_installed">Recently installed</string>

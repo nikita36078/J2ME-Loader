@@ -329,14 +329,14 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 
 	/**
 	 * Loads the per-day play totals for the dashboard activity heatmap
-	 * (last 26 weeks) and feeds them to the adapter.
+	 * (last HeatmapView.WEEKS weeks) and feeds them to the adapter.
 	 */
 	private void loadHeatmap() {
 		if (dashboardAdapter == null || appRepository == null) {
 			return;
 		}
 		long sinceDay = ru.playsoftware.j2meloader.appsdb.StatsDaily.epochDay(
-				System.currentTimeMillis()) - 26 * 7;
+				System.currentTimeMillis()) - HeatmapView.WEEKS * 7L;
 		compositeDisposable.add(appRepository.getStatsDaily(sinceDay)
 				.observeOn(AndroidSchedulers.mainThread())
 				.subscribe(rows -> {

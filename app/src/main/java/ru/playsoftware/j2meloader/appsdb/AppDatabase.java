@@ -89,6 +89,14 @@ public abstract class AppDatabase extends RoomDatabase {
 
 	static synchronized AppDatabase open(String path) {
 		return Room.databaseBuilder(EmulatorApplication.getInstance(), AppDatabase.class, path)
+				// The database lives on shared storage (fuse). WAL mode needs
+				// shared memory (-shm) and advisory locks that fuse does not
+				// support (SELinux also denies the required ioctls), so writes
+				// made from the ':midlet' process would stay stuck in an
+				// un-checkpointed -wal file and never become visible to the
+				// main process. The rollback journal used by TRUNCATE mode
+				// works reliably on fuse.
+				.setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
 				.addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
 						MIGRATION_5_6, MIGRATION_6_7)
 				.build();
