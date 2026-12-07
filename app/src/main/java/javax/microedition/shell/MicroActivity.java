@@ -338,7 +338,14 @@ public class MicroActivity extends AppCompatActivity {
 		);
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.midletFrame, (v, windowInsets) -> {
-			int typeMask = WindowInsetsCompat.Type.systemBars();
+			boolean canvas = current instanceof Canvas;
+			int typeMask = 0;
+			if (statusBarEnabled || !canvas) {
+				typeMask |= WindowInsetsCompat.Type.statusBars();
+			}
+			if (!canvas) {
+				typeMask |= WindowInsetsCompat.Type.navigationBars();
+			}
 			if (!cutoutsEnabled) {
 				typeMask |= WindowInsetsCompat.Type.displayCutout();
 			}
