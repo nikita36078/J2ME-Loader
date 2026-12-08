@@ -80,6 +80,7 @@ public abstract class AppDatabase extends RoomDatabase {
 	private static AppDatabase create(String path) {
 		return Room.databaseBuilder(EmulatorApplication.getInstance(), AppDatabase.class, path)
 				.addMigrations(MIGRATION_1_2)
+				.fallbackToDestructiveMigration(true)
 				.build();
 	}
 
