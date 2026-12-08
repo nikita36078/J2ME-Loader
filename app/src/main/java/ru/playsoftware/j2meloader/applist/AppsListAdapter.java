@@ -48,6 +48,13 @@ import ru.playsoftware.j2meloader.databinding.ListRowJarBinding;
 class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder> implements Filterable {
 	static final int LAYOUT_TYPE_LIST = 0;
 	static final int LAYOUT_TYPE_GRID = 1;
+	/**
+	 * DiffUtil's Myers algorithm degrades to O(n²) when a large list is
+	 * wholesale reordered — switching the sort order of a 9000-game library
+	 * costs seconds on a phone CPU. Past this size, swap the list in two
+	 * trivial diffs (clear, then fill) instead of diffing the reorder.
+	 */
+	private static final int DIFF_SIZE_LIMIT = 1000;
 	/** third view: collapsible category groups, handled by CategoryAdapter */
 	static final int LAYOUT_TYPE_CATEGORY = 2;
 	/** fourth view: stats dashboard, handled by DashboardAdapter */
@@ -271,11 +278,41 @@ class AppsListAdapter extends ListAdapter<AppItem, AppsListAdapter.AppViewHolder
 			return constraint == null || constraint.toString().trim().length() == 0;
 		}
 
+		/**
+		 * True when both lists contain exactly the same items (by id), only
+		 * in a different order — i.e. a sort-order change rather than an
+		 * insert/delete/search-filter change.
+		 */
+		boolean isPureReorder(List<AppItem> oldList, List<AppItem> newList) {
+			if (oldList.size() != newList.size() || oldList.isEmpty()) {
+				return false;
+			}
+			java.util.HashSet<Integer> ids = new java.util.HashSet<>(oldList.size() * 2);
+			for (AppItem item : oldList) {
+				ids.add(item.getId());
+			}
+			for (AppItem item : newList) {
+				if (!ids.remove(item.getId())) {
+					return false;
+				}
+			}
+			return ids.isEmpty();
+		}
+
 		@Override
 		protected void publishResults(CharSequence constraint, FilterResults results) {
 			filterConstraint = constraint;
 			//noinspection unchecked
-			submitList((List<AppItem>) results.values);
+			List<AppItem> newItems = (List<AppItem>) results.values;
+			if (newItems.size() > DIFF_SIZE_LIMIT && isPureReorder(getCurrentList(), newItems)) {
+				// DiffUtil's Myers diff degrades to O(n²) on a wholesale
+				// reorder (switching sort order of a 9000-game library took
+				// seconds on a phone). Swap the list in two trivial diffs
+				// instead: clear, then fill.
+				submitList(new ArrayList<>(), () -> submitList(newItems));
+			} else {
+				submitList(newItems);
+			}
 			if (results.count > 0) {
 				emptyView.setVisibility(View.GONE);
 			} else {
