@@ -62,6 +62,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.view.ActionMode;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
@@ -79,6 +80,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -118,7 +120,55 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 	private DividerItemDecoration itemDecoration;
 	private SearchView searchView;
 	private OnBackPressedCallback backCallback;
+	private ActionMode actionMode;
 	private int folderId;
+
+	private final ActionMode.Callback actionModeCallback = new ActionMode.Callback() {
+		@Override
+		public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+			mode.getMenuInflater().inflate(R.menu.selection, menu);
+			return true;
+		}
+
+		@Override
+		public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+			int count = adapter.getSelectedCount();
+			mode.setTitle(count == 0
+					? getString(R.string.action_select)
+					: String.valueOf(count));
+			MenuItem selectAll = menu.findItem(R.id.action_selection_select_all);
+			if (selectAll != null) {
+				selectAll.setVisible(!adapter.areAllSelected());
+			}
+			return true;
+		}
+
+		@Override
+		public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+			int itemId = item.getItemId();
+			if (itemId == R.id.action_selection_select_all) {
+				adapter.selectAll();
+			} else if (itemId == R.id.action_selection_move) {
+				alertMoveSelected();
+			} else if (itemId == R.id.action_selection_delete) {
+				alertDeleteSelected();
+			} else {
+				return false;
+			}
+			return true;
+		}
+
+		@Override
+		public void onDestroyActionMode(ActionMode mode) {
+			if (actionMode == mode) {
+				actionMode = null;
+			}
+			adapter.stopSelection();
+			if (binding != null) {
+				binding.floatingActionButton.show();
+			}
+		}
+	};
 
 	public static AppsListFragment newInstance(Uri data) {
 		AppsListFragment fragment = new AppsListFragment();
@@ -175,10 +225,22 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		binding.list.setLayoutManager(layoutManager);
 		binding.list.setAdapter(adapter);
 		adapter.setFolderId(folderId);
+		adapter.setSelectionListener(() -> {
+			if (actionMode == null) {
+				return;
+			}
+			if (adapter.isSelectionMode()) {
+				actionMode.invalidate();
+			} else {
+				actionMode.finish();
+			}
+		});
 		backCallback = new OnBackPressedCallback(true) {
 			@Override
 			public void handleOnBackPressed() {
-				if (folderId != 0) {
+				if (actionMode != null) {
+					actionMode.finish();
+				} else if (folderId != 0) {
 					openFolder(null);
 				} else {
 					setEnabled(false);
@@ -301,10 +363,8 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity())
 				.setTitle(android.R.string.dialog_alert_title)
 				.setMessage(R.string.message_delete)
-				.setPositiveButton(android.R.string.ok, (dialogInterface, i) -> {
-					AppUtils.deleteApp(item);
-					appRepository.delete(item);
-				})
+				.setPositiveButton(android.R.string.ok, (dialogInterface, i) ->
+						appRepository.deleteWithFiles(Collections.singletonList(item)))
 				.setNegativeButton(android.R.string.cancel, null);
 		builder.show();
 	}
@@ -346,13 +406,99 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 				.show();
 	}
 
+	private void startSelectionMode(@Nullable AppItem item) {
+		if (actionMode == null) {
+			actionMode = ((AppCompatActivity) requireActivity()).startSupportActionMode(actionModeCallback);
+			if (actionMode == null) {
+				return;
+			}
+			if (binding != null) {
+				binding.floatingActionButton.hide();
+			}
+		}
+		adapter.startSelection(item);
+	}
+
+	private void alertDeleteSelected() {
+		List<AppItem> items = adapter.getSelectedApps();
+		int count = items.size();
+		if (count == 0) {
+			return;
+		}
+		new AlertDialog.Builder(requireActivity())
+				.setTitle(android.R.string.dialog_alert_title)
+				.setMessage(getResources().getString(R.string.applist_message_delete_selected, count))
+				.setPositiveButton(android.R.string.ok, (dialog, which) -> {
+					appRepository.deleteWithFiles(items);
+					if (actionMode != null) {
+						actionMode.finish();
+					}
+				})
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
+	}
+
+	private void alertMoveSelected() {
+		List<AppItem> items = adapter.getSelectedApps();
+		if (items.isEmpty()) {
+			return;
+		}
+		if (folders.isEmpty()) {
+			Toast.makeText(requireContext(), R.string.applist_error_no_folders, Toast.LENGTH_SHORT).show();
+			return;
+		}
+		String[] names = new String[folders.size() + 1];
+		names[0] = getString(R.string.applist_folder_root);
+		int commonFolderId = items.get(0).getFolderId();
+		for (AppItem item : items) {
+			if (item.getFolderId() != commonFolderId) {
+				commonFolderId = -1;
+				break;
+			}
+		}
+		int checked = -1;
+		if (commonFolderId != -1) {
+			checked = 0;
+			for (int i = 0; i < folders.size(); i++) {
+				AppFolder folder = folders.get(i);
+				names[i + 1] = folder.getName();
+				if (folder.getId() == commonFolderId) {
+					checked = i + 1;
+				}
+			}
+		} else {
+			for (int i = 0; i < folders.size(); i++) {
+				names[i + 1] = folders.get(i).getName();
+			}
+		}
+		int selectedFolderId = commonFolderId;
+		new AlertDialog.Builder(requireActivity())
+				.setTitle(R.string.action_context_move)
+				.setSingleChoiceItems(names, checked, (dialog, which) -> {
+					int targetId = which == 0 ? 0 : folders.get(which - 1).getId();
+					if (targetId != selectedFolderId) {
+						appRepository.moveApps(items, targetId);
+					}
+					dialog.dismiss();
+					if (actionMode != null) {
+						actionMode.finish();
+					}
+				})
+				.show();
+	}
+
 	@Override
 	public void onCreateContextMenu(@NonNull ContextMenu menu, @NonNull View v,
 									ContextMenu.ContextMenuInfo menuInfo) {
+		if (adapter.isSelectionMode()) {
+			menu.clear();
+			return;
+		}
 		MenuInflater inflater = requireActivity().getMenuInflater();
 		inflater.inflate(R.menu.context_main, menu);
 		AppListEntry entry = ((AppItemLayout.EntryMenuInfo) menuInfo).entry;
 		if (entry instanceof AppFolder) {
+			menu.findItem(R.id.action_context_select).setVisible(false);
 			menu.findItem(R.id.action_context_shortcut).setVisible(false);
 			menu.findItem(R.id.action_context_move).setVisible(false);
 			menu.findItem(R.id.action_context_settings).setVisible(false);
@@ -373,7 +519,9 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 	public boolean onContextItemSelected(MenuItem item) {
 		AppListEntry entry = ((AppItemLayout.EntryMenuInfo) item.getMenuInfo()).entry;
 		int itemId = item.getItemId();
-		if (itemId == R.id.action_context_shortcut) {
+		if (itemId == R.id.action_context_select) {
+			startSelectionMode((AppItem) entry);
+		} else if (itemId == R.id.action_context_shortcut) {
 			requestAddShortcut((AppItem) entry);
 		} else if (itemId == R.id.action_context_rename) {
 			if (entry instanceof AppFolder) {
@@ -405,6 +553,9 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		int id = folder == null ? 0 : folder.getId();
 		if (folderId == id) {
 			return;
+		}
+		if (actionMode != null) {
+			actionMode.finish();
 		}
 		folderId = id;
 		if (searchView != null) {
@@ -520,6 +671,10 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 		if (item != null) {
 			item.setVisible(folderId == 0);
 		}
+		MenuItem selectItem = menu.findItem(R.id.action_select);
+		if (selectItem != null) {
+			selectItem.setVisible(adapter.hasApps());
+		}
 	}
 
 	@SuppressLint("NotifyDataSetChanged")
@@ -533,6 +688,8 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 				return true;
 			}
 			return false;
+		} else if (itemId == R.id.action_select) {
+			startSelectionMode(null);
 		} else if (itemId == R.id.action_new_folder) {
 			alertNewFolder();
 		} else if (itemId == R.id.action_about) {
@@ -654,6 +811,9 @@ public class AppsListFragment extends Fragment implements MenuProvider {
 
 	@Override
 	public void onDestroyView() {
+		if (actionMode != null) {
+			actionMode.finish();
+		}
 		super.onDestroyView();
 		binding = null;
 	}

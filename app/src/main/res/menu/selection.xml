@@ -1,0 +1,20 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_selection_select_all"
+        android:title="@string/action_select_all"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_selection_move"
+        android:icon="@drawable/ic_action_move"
+        android:title="@string/action_context_move"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_selection_delete"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/action_context_delete"
+        app:iconTint="@android:color/white"
+        app:showAsAction="ifRoom" />
+
+</menu>

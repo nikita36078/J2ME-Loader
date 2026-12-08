@@ -14,6 +14,7 @@
     <color name="btn_bg_normal">#2e2e2e</color>
     <color name="btn_bg_pressed">#707070</color>
     <color name="config_card">#ffffff</color>
+    <color name="app_item_selected">#4D2196F3</color>
 
     <color name="nnf_separator_color">@color/nnf_light_separator_color</color>
 </resources>

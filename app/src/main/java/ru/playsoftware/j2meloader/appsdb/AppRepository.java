@@ -119,6 +119,17 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 		execute(appItemDao.delete(items));
 	}
 
+	public void deleteWithFiles(List<AppItem> items) {
+		if (items.isEmpty()) {
+			return;
+		}
+		execute(Completable.fromAction(() -> {
+			for (AppItem item : items) {
+				AppUtils.deleteApp(item);
+			}
+		}).andThen(appItemDao.delete(items)));
+	}
+
 	public void deleteAll() {
 		execute(appItemDao.deleteAll());
 	}
@@ -147,6 +158,17 @@ public class AppRepository implements SharedPreferences.OnSharedPreferenceChange
 
 	public void moveApp(AppItem item, int folderId) {
 		execute(appItemDao.setFolder(item.getId(), folderId));
+	}
+
+	public void moveApps(List<AppItem> items, int folderId) {
+		if (items.isEmpty()) {
+			return;
+		}
+		List<Integer> ids = new ArrayList<>(items.size());
+		for (AppItem item : items) {
+			ids.add(item.getId());
+		}
+		execute(appItemDao.setFolderForIds(ids, folderId));
 	}
 
 	public AppItem get(String name, String vendor) {

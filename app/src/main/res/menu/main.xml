@@ -17,6 +17,13 @@
         android:orderInCategory="1">
     </item>
     <item
+        android:id="@+id/action_select"
+        android:title="@string/action_select"
+        android:icon="@drawable/ic_action_select"
+        app:showAsAction="ifRoom"
+        android:orderInCategory="1">
+    </item>
+    <item
         android:id="@+id/action_sort"
         android:title="@string/pref_app_sort_title"
         android:icon="@drawable/ic_action_sort"

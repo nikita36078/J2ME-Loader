@@ -59,6 +59,9 @@ public interface AppItemDao {
 	@Query("UPDATE apps SET folderId = :folderId WHERE id = :id")
 	Completable setFolder(int id, int folderId);
 
+	@Query("UPDATE apps SET folderId = :folderId WHERE id IN (:ids)")
+	Completable setFolderForIds(List<Integer> ids, int folderId);
+
 	@Query("UPDATE apps SET title = :title WHERE id = :id")
 	Completable rename(int id, String title);
 
