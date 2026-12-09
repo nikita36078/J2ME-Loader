@@ -26,7 +26,7 @@ zip4j = "2.11.6"
 asm = "9.11"
 
 pngj = "2.2.3"
-ffmpegKit = "6.0.LTS"
+ffmpegKit = "6.1.LTS"
 oboe = "1.11.0"
 
 filepicker = "4.3.0"
