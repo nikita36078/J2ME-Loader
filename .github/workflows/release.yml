@@ -32,7 +32,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK 36
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36 & accept licenses
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
@@ -163,6 +166,8 @@ jobs:
       - name: Publish GitHub Release
         if: steps.package_apk.outputs.is_prerelease == 'false'
         uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ steps.package_apk.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
@@ -178,6 +183,8 @@ jobs:
       - name: Publish Continuous Pre-release
         if: steps.package_apk.outputs.is_prerelease == 'true'
         uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ steps.package_apk.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
