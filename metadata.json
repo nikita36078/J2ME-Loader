@@ -1,0 +1,6 @@
+{
+  "name": "J2ME Loader",
+  "description": "A J2ME (MIDP 2.0 / CLDC 1.1) MIDlet manager, configurator, and interactive virtual keypad emulator for Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
