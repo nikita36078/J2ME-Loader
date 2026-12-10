@@ -32,13 +32,43 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Android SDK 36
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            (yes || true) | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Ensure debug keystore exists
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -di debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -alias androiddebugkey \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass android -keypass android \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
 
       - name: Build release APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease
+          if [ -f gradle/wrapper/gradle-wrapper.jar ] && [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleRelease --no-daemon
+          else
+            gradle assembleRelease --no-daemon
+          fi
 
       - name: Sign & package APK
         id: package_apk
@@ -53,7 +83,12 @@ jobs:
           set -euo pipefail
           mkdir -p dist
 
-          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          UNSIGNED_APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          if [ -z "$UNSIGNED_APK" ] || [ ! -f "$UNSIGNED_APK" ]; then
+            echo "::error::Release APK not found under app/build/outputs/apk/release"
+            exit 1
+          fi
+
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR"/build-tools/* | sort -V | tail -n 1)
           ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
@@ -62,15 +97,12 @@ jobs:
           if [ -n "$INPUT_TAG" ]; then
             RELEASE_TAG="$INPUT_TAG"
             IS_PRERELEASE="false"
-            MAKE_LATEST="true"
           elif [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
             RELEASE_TAG="${GITHUB_REF#refs/tags/}"
             IS_PRERELEASE="false"
-            MAKE_LATEST="true"
           else
             RELEASE_TAG="continuous"
             IS_PRERELEASE="true"
-            MAKE_LATEST="false"
           fi
 
           OUT_APK="dist/J2ME-Loader-${RELEASE_TAG}-release.apk"
@@ -120,7 +152,6 @@ jobs:
 
           echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "is_prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
-          echo "make_latest=$MAKE_LATEST" >> "$GITHUB_OUTPUT"
           echo "sign_note=$SIGN_NOTE" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
@@ -129,18 +160,9 @@ jobs:
           name: j2me-loader-apk
           path: dist/*.apk
 
-      - name: Update continuous tag
-        if: steps.package_apk.outputs.is_prerelease == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          base="repos/$GITHUB_REPOSITORY/git"
-          gh api -X DELETE "$base/refs/tags/continuous" >/dev/null 2>&1 || true
-          gh api -X POST "$base/refs" \
-            -f ref="refs/tags/continuous" -f sha="$GITHUB_SHA" >/dev/null
-
-      - name: Create or update GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Publish GitHub Release
+        if: steps.package_apk.outputs.is_prerelease == 'false'
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.package_apk.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
@@ -148,7 +170,21 @@ jobs:
           body: |
             Automated APK build for `${{ steps.package_apk.outputs.release_tag }}`.
             ${{ steps.package_apk.outputs.sign_note }}
-          prerelease: ${{ steps.package_apk.outputs.is_prerelease }}
+          prerelease: false
           generate_release_notes: true
-          make_latest: ${{ steps.package_apk.outputs.make_latest }}
+          make_latest: 'true'
+          files: dist/*.apk
+
+      - name: Publish Continuous Pre-release
+        if: steps.package_apk.outputs.is_prerelease == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.package_apk.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: J2ME Loader (${{ steps.package_apk.outputs.release_tag }})
+          body: |
+            Automated APK build from latest commits.
+            ${{ steps.package_apk.outputs.sign_note }}
+          prerelease: true
+          generate_release_notes: true
           files: dist/*.apk
