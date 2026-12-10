@@ -1,40 +1,10 @@
-# J2ME-Loader 
+# J2ME Loader
 
-[![Crowdin](https://d322cqt584bo4o.cloudfront.net/j2me-loader/localized.svg)](https://crowdin.com/project/j2me-loader)
-[![GitHub release](https://img.shields.io/github/release/nikita36078/J2ME-Loader.svg)](https://github.com/nikita36078/J2ME-Loader/releases)
+A native Android J2ME MIDlet suite manager, configuration studio, virtual keypad layout editor, and interactive MIDP 2.0 Canvas runner built with Kotlin, Jetpack Compose, Material 3, Room, and DataStore.
 
-J2ME-Loader is a J2ME emulator for Android. It supports most 2D and 3D games (including Mascot Capsule 3D ones). Emulator has a virtual keyboard, individual settings for each application, scaling support.
-This project is a fork of [J2meLoader](https://github.com/NaikSoftware/J2meLoader).  
-Special thanks to [woesss](https://github.com/woesss), the author of [JL-Mod](https://github.com/woesss/JL-Mod), for creating open-source Mascot Capsule implementation, soundbank support and many other improvements.
-
-System requirements: Android 5.0+  
-[4PDA discussion](https://4pda.to/forum/index.php?showtopic=824201)  
-[XDA-Developers](https://forum.xda-developers.com/android/apps-games/app-j2me-loader-t3777889)  
-[EmuGen wiki](https://emulation.gametechwiki.com/index.php/J2ME_Loader)  
-[Discord](https://discord.gg/Ag4rcpz)  
-[Automated builds](https://github.com/nikita36078/J2ME-Loader/releases/tag/continuous)
-
-<a href="https://play.google.com/store/apps/details?id=ru.playsoftware.j2meloader">
-<img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" height="75"></a>
-<a href="https://f-droid.org/app/ru.playsoftware.j2meloader">
-<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="75"></a>
-
-## Compatibility
-[List of the tested Java Games (Touchscreen)](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Touchscreen))  
-[List of the tested Java Games (Non Touchscreen)](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Non-Touchscreen))  
-[List of the Java Games with Bugs](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Java-Games-with-Bugs)
-
-## Tips
- - Enabling filtering in some cases can greatly reduce performance. Disable this option if game is too slow.
- - Image flickering issues can be fixed by enabling the "Immediate processing mode" option.
-
-## Screenshots
-
-<img src="/screenshots/screen.jpg" width="288" height="512"> <img src="/screenshots/screen2.jpg" width="288" height="512">
-<img src="/screenshots/screen3.jpg" width="288" height="512"> <img src="/screenshots/screen4.jpg" width="288" height="512">
-* For more screenshots check out the [wiki](https://emulation.gametechwiki.com/index.php/J2ME_Loader#Screenshots)
-
-## License
-> Copyright 2017-2026 Nikita Shakarun.
-> Licensed under the [Apache License, Version 2.0.](http://www.apache.org/licenses/LICENSE-2.0)  
-> (See the [LICENSE](https://github.com/nikita36078/J2ME-Loader/blob/master/LICENSE) file for the whole license text.)
+## Features
+- **MIDlet Installer & Library**: Install `.jar`, `.jad`, and `.kjx` packages individually, in batch, or from remote JAD URLs, with version detection, search, sorting, Grid/List toggle, renaming, reinstalling, pinned shortcuts, and RMS data management.
+- **Per-App & Profile Configuration**: Configure virtual screen dimensions, aspect-ratio lock, custom resolution presets, orientation, scaling, gravity, background color, shaders, soundbanks, MIDP fonts, system properties, and reusable device profiles.
+- **Virtual & Hardware Input**: Customize 21 MIDP key codes, bind hardware keyboard/gamepad controls, and visually drag-to-snap or scale-group virtual keypad layouts across 7 built-in presets (`VirtualKeyboardLayout` v3 binary format).
+- **Backup & Restore**: Export and import full portable ZIP archives containing installed MIDlets, RMS data, configurations, profiles, shaders, and soundbanks.
+- **Interactive MIDP Canvas Runner**: Displays scaled virtual screen bounds, inspects package resources and sprites, dispatches virtual/hardware keypad and touch events, supports FPS counter/limiting, and saves screenshots.
