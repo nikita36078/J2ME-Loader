@@ -91,3 +91,4 @@ android-testing = ["androidx-test-runner", "androidx-test-ext-junit"]
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+room = { id = "androidx.room", version.ref = "room" }

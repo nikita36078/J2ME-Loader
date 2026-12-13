@@ -6,6 +6,7 @@ import java.util.jar.Manifest
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.room)
 }
 
 var midletArchivesBaseName = ""
@@ -196,6 +197,10 @@ fun getMidletManifestProperties(manifestFile: File): Attributes {
         manifestFile.inputStream().use { manifest.read(it) }
     }
     return manifest.mainAttributes
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
