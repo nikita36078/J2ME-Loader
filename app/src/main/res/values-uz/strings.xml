@@ -112,6 +112,7 @@
     <string name="pref_orientation_land">Gorizantal</string>
     <string name="error">Xato</string>
     <string name="message_clear_data">Ilova ma\'lumotlarini chindan ham tozalamoqchimisiz?</string>
+    <string name="pref_edit_layout">Maketni tahrirlash</string>
     <string name="PREF_VK_TYPE">Klaviatura turi</string>
     <string name="pref_vk_type_arrows">Strelkalar</string>
     <string name="pref_vk_type_arrows_numbers">Strelkalar va raqamlar</string>
@@ -154,6 +155,10 @@
     <string name="pref_disable_pause">Kichraytirilganda pauzani o‘chirish</string>
     <string name="config_files_soundbank_help">DLS/SF2 tovush banklari qo‘llab-quvvatlanadi</string>
     <string name="config_files_shader_help">PPSSPP bilan mos keluvchi shaderlar qo‘llab-quvvatlanadi</string>
+    <string name="key_code_settings">Tugma kodlari</string>
+    <string name="key_code_invalid">Noto\'g\'ri kalit kodi</string>
+    <string name="key_code_duplicate">%1$d kodi allaqachon ishlatilgan</string>
+    <string name="key_layout_title">Klaviatura tartibi</string>
     <string name="FORCE_CLOSE_CONFIRMATION">Ilovani majburan yopish ma\'lumotlarning yo\'qolishiga yoki hatto uni butunlay ishdan chiqarishiga olib kelishi mumkin!\nDavom etasizmi?</string>
     <string name="CONFIRMATION_REQUIRED">Tasdiqlash talab qilinadi</string>
     <string name="select_dialog_title">MIDlet ni tanlang</string>
