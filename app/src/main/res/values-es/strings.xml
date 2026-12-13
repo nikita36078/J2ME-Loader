@@ -43,6 +43,10 @@
     <string name="install_done">¡Aplicación instalada correctamente!</string>
     <string name="install_jar_non_matched_jad">Esta aplicación difiere de la descrita en el JAD.\n¿Ignorar el JAD e instalar de todos modos?</string>
     <string name="install_jar_needed">Selecciona el archivo JAR</string>
+    <string name="install_multiple_progress">Instalando %1$d de %2$d…</string>
+    <string name="install_multiple_done">Instalado: %1$d</string>
+    <string name="install_multiple_failed">Fallido: %1$d</string>
+    <string name="install_multiple_more">…y %1$d más</string>
     <string name="invalid_resolution_not_saved">Resoluciones no válidas: ¡no guardado!</string>
     <string name="warn_install_from_net">El archivo se descargará desde Internet</string>
     <string name="reinstall">Esta aplicación ya está instalada.\n\n¿Quieres reinstalarla?\nSe conservarán todos los datos.</string>
@@ -117,10 +121,15 @@
     <string name="pref_vk_type_phone_arrows">Teléfono (flechas)</string>
     <string name="PREF_LAYOUT">Diseño</string>
     <string name="PREF_SHADER_FILTER">Shader:</string>
+    <string name="delete_file_title">¿Eliminar archivo?</string>
+    <string name="delete_file_message">¿Estás seguro de que quieres eliminar \"%1$s\"?</string>
+    <string name="error_delete_file">Hubo un problema al eliminar \"%1$s\"</string>
+    <string name="error_add_file">Hubo un problema al agregar \"%1$s\"</string>
     <string name="identity_filter">Rápido (sin filtro)</string>
     <string name="shader_tuning">Ajustes de shader</string>
     <string name="reset">Restablecer</string>
     <string name="pref_input_devices_title">Dispositivos de entrada</string>
+    <string name="pref_language">Idioma</string>
     <string name="pref_graphics_mode_title">Modo de gráficos:</string>
     <string name="PREF_FONT_ANTI_ALIASING">Antialiasing</string>
     <string name="pref_screen_gravity">Alineación de la pantalla</string>
@@ -137,6 +146,8 @@
     <string name="unlimited">sin límite</string>
     <string name="parallel_screen_redrawing">Redibujado paralelo de pantalla</string>
     <string name="saved">Guardado</string>
+    <string name="pref_other_options_title">Otras opciones</string>
+    <string name="pref_disable_pause">Deshabilitar pausa al minimizar</string>
     <string name="FORCE_CLOSE_CONFIRMATION">¡Forzar el cierre de la aplicación puede generar pérdida de datos o incluso dañarla completamente!\n¿Quieres continuar?</string>
     <string name="CONFIRMATION_REQUIRED">Se requiere confirmación</string>
     <string name="select_dialog_title">Seleccionar MIDlet</string>
@@ -188,6 +199,17 @@
     <string name="pref_emulator_dir">Directorio de trabajo</string>
     <string name="pref_screenshot_summary">Desactiva el escalado y filtrado para capturas de pantalla</string>
     <string name="pref_screenshot_title">Captura de pantalla sin procesar</string>
+    <string name="pref_backup">Importar/Exportar datos</string>
+    <string name="pref_backup_summary">Guardar o restaurar aplicaciones y otros datos de la aplicación</string>
+    <string name="pref_export_data">Exportar datos</string>
+    <string name="pref_import_data">Importar datos</string>
+    <string name="backup_export_title">Exportando datos…</string>
+    <string name="backup_import_title">Importando datos…</string>
+    <string name="backup_export_done">Datos exportados</string>
+    <string name="backup_import_done">Datos importados</string>
+    <string name="backup_import_confirm">Los archivos existentes con los mismos nombres serán sobreescritos.\n\n¿Continuar?</string>
+    <string name="backup_export_failed">Hubo un problema al exportar los datos</string>
+    <string name="backup_import_failed">Hubo un problema al importar los datos</string>
     <string name="pref_category_experimental">Opciones experimentales/temporales</string>
     <string name="pref_mascot_summary">Muestra un mensaje al usar</string>
     <string name="pref_mascot_title">Detectar Mascot Capsule 3D</string>
@@ -208,5 +230,7 @@
     <string name="error_name_exists">Ese nombre ya existe, ingresa otro</string>
     <string name="default_label">"%s (por defecto)"</string>
     <string name="not_saved_exists">Ya existe</string>
+    <string name="delete_resolution_title">¿Eliminar resolución?</string>
+    <string name="delete_resolution_message">¿Eliminar %s?</string>
     <string name="alert_rewrite_profile">Ya existe un perfil llamado “%1$s”.\n¿Quieres sobrescribirlo?</string>
 </resources>
