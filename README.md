@@ -1,40 +1,26 @@
-# J2ME-Loader 
+# J2ME Loader (Kotlin & Jetpack Compose)
 
-[![Crowdin](https://d322cqt584bo4o.cloudfront.net/j2me-loader/localized.svg)](https://crowdin.com/project/j2me-loader)
-[![GitHub release](https://img.shields.io/github/release/nikita36078/J2ME-Loader.svg)](https://github.com/nikita36078/J2ME-Loader/releases)
+A modern Android rewrite of **J2ME-Loader** built with Kotlin, Jetpack Compose, Material 3, Room, and DataStore Preferences.
 
-J2ME-Loader is a J2ME emulator for Android. It supports most 2D and 3D games (including Mascot Capsule 3D ones). Emulator has a virtual keyboard, individual settings for each application, scaling support.
-This project is a fork of [J2meLoader](https://github.com/NaikSoftware/J2meLoader).  
-Special thanks to [woesss](https://github.com/woesss), the author of [JL-Mod](https://github.com/woesss/JL-Mod), for creating open-source Mascot Capsule implementation, soundbank support and many other improvements.
+## Features
 
-System requirements: Android 5.0+  
-[4PDA discussion](https://4pda.to/forum/index.php?showtopic=824201)  
-[XDA-Developers](https://forum.xda-developers.com/android/apps-games/app-j2me-loader-t3777889)  
-[EmuGen wiki](https://emulation.gametechwiki.com/index.php/J2ME_Loader)  
-[Discord](https://discord.gg/Ag4rcpz)  
-[Automated builds](https://github.com/nikita36078/J2ME-Loader/releases/tag/continuous)
+- **MIDlet Library**: Import `.JAR`, `.JAD`, and `.KJX` packages via Android's zero-permission Storage Access Framework (`OpenMultipleDocuments`) with real `META-INF/MANIFEST.MF` / JAD parsing, icon extraction, and archive asset inspection.
+- **Organization**: Grid/List layout toggle, folders (create, rename, delete, move apps), live search, sorting (name, vendor, install order, ascending/descending), and multi-select bulk actions.
+- **Per-App Configuration & Profiles**: Configure screen resolution with presets and aspect swap, scaling mode, gravity, orientation, background color, FPS limit, graphics mode, font sizes, charset encoding, `system.props`, virtual keypad layout/shape/opacity/colors, and device key-code mappings (Default, Siemens, Motorola, Nokia E62, Custom). Save and apply reusable profiles.
+- **Interactive Runner & Keypad Stage**: Displays the scaled virtual screen stage with a live FPS counter, parsed descriptor/JAR inspection summary, customizable on-screen MIDP keypad overlay with haptic feedback, and live translated MIDP key-event log.
+- **Settings & Backup/Restore**: Theme switcher (System, Light, Dark) with optional OLED pure-black mode, runner/control preferences, open-source licenses viewer, and full ZIP backup export/import of installed files, configs, profiles, and Room database records.
 
-<a href="https://play.google.com/store/apps/details?id=ru.playsoftware.j2meloader">
-<img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" height="75"></a>
-<a href="https://f-droid.org/app/ru.playsoftware.j2meloader">
-<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="75"></a>
+## Architecture & Build
 
-## Compatibility
-[List of the tested Java Games (Touchscreen)](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Touchscreen))  
-[List of the tested Java Games (Non Touchscreen)](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Tested-Java-Games-(Non-Touchscreen))  
-[List of the Java Games with Bugs](https://github.com/nikita36078/J2ME-Loader/wiki/List-of-Java-Games-with-Bugs)
+- Kotlin + Jetpack Compose + Material 3
+- Room database (`apps`, `folders`) & DataStore Preferences
+- Gradle Kotlin DSL (`compileSdk = 36`, `minSdk = 24`, JDK 21)
 
-## Tips
- - Enabling filtering in some cases can greatly reduce performance. Disable this option if game is too slow.
- - Image flickering issues can be fixed by enabling the "Immediate processing mode" option.
+## Limitations
 
-## Screenshots
-
-<img src="/screenshots/screen.jpg" width="288" height="512"> <img src="/screenshots/screen2.jpg" width="288" height="512">
-<img src="/screenshots/screen3.jpg" width="288" height="512"> <img src="/screenshots/screen4.jpg" width="288" height="512">
-* For more screenshots check out the [wiki](https://emulation.gametechwiki.com/index.php/J2ME_Loader#Screenshots)
+- The external `:dexlib` bytecode converter submodule and native C++ NDK libraries (`libm3g`, `libsonivox`, `libtsf`) were not included in the imported repository, so executing compiled MIDlet bytecode/3D/MIDI audio is omitted; the runner currently operates in **Inspector & Interactive Keypad Mode** using real JAR metadata, assets, scaling, FPS overlay, and MIDP key mapping.
+- Legacy storage permissions (`WRITE_EXTERNAL_STORAGE`), camera, audio recording, location, Bluetooth, and document provider stubs were omitted in favor of app-private storage and zero-permission SAF file pickers.
 
 ## License
-> Copyright 2017-2026 Nikita Shakarun.
-> Licensed under the [Apache License, Version 2.0.](http://www.apache.org/licenses/LICENSE-2.0)  
-> (See the [LICENSE](https://github.com/nikita36078/J2ME-Loader/blob/master/LICENSE) file for the whole license text.)
+
+Licensed under the Apache License, Version 2.0. See `LICENSE` for details.

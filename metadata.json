@@ -1,0 +1,6 @@
+{
+  "name": "J2ME Loader",
+  "description": "Manage, inspect, configure, and backup J2ME MIDlet JAR/JAD apps with profiles and a customizable virtual keypad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
