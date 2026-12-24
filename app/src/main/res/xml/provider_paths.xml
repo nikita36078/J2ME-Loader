@@ -2,4 +2,7 @@
 <paths>
     <files-path name="internal_files" path="." />
     <cache-path name="internal_cache" path="." />
+    <!-- Emulator work dir and MIDlet file system (FileConnection URIs of the restored core) -->
+    <external-files-path name="external_files" path="." />
+    <external-path name="external" path="." />
 </paths>

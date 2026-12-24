@@ -113,9 +113,9 @@ fun RunnerScreen(
         if (prefs.keepScreenOn) {
             activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        if (profile.orientation == ProfileModel.ORIENTATION_FORCE_PORTRAIT) {
+        if (profile.orientation == ProfileModel.ORIENTATION_PORTRAIT) {
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        } else if (profile.orientation == ProfileModel.ORIENTATION_FORCE_LANDSCAPE) {
+        } else if (profile.orientation == ProfileModel.ORIENTATION_LANDSCAPE) {
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
         onDispose {

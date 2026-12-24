@@ -1,5 +1,6 @@
 package ru.playsoftware.j2meloader.data.model
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 /**
@@ -50,6 +51,10 @@ data class ProfileModel(
 
     @SerializedName("M3GForceDisableLighting")
     var m3gForceDisableLighting: Boolean = false,
+
+    /** Shader of the core's ShaderInfo, kept as-is so saving from this UI does not drop it */
+    @SerializedName("Shader")
+    var shader: JsonElement? = null,
 
     @SerializedName("ParallelRedrawScreen")
     var parallelRedrawScreen: Boolean = false,
@@ -153,19 +158,22 @@ data class ProfileModel(
     companion object {
         const val VERSION = 3
 
+        // Values of MicroActivity
         const val ORIENTATION_DEFAULT = 0
-        const val ORIENTATION_PORTRAIT = 1
-        const val ORIENTATION_LANDSCAPE = 2
-        const val ORIENTATION_FORCE_PORTRAIT = 3
-        const val ORIENTATION_FORCE_LANDSCAPE = 4
+        const val ORIENTATION_AUTO = 1
+        const val ORIENTATION_PORTRAIT = 2
+        const val ORIENTATION_LANDSCAPE = 3
 
         const val SCALE_NONE = 0
         const val SCALE_FIT_ASPECT = 1
         const val SCALE_STRETCH = 2
 
-        const val GRAVITY_TOP = 0
-        const val GRAVITY_CENTER = 1
-        const val GRAVITY_BOTTOM = 2
+        // Values of Canvas.setScale
+        const val GRAVITY_LEFT = 0
+        const val GRAVITY_TOP = 1
+        const val GRAVITY_CENTER = 2
+        const val GRAVITY_RIGHT = 3
+        const val GRAVITY_BOTTOM = 4
 
         const val VK_SHAPE_OVAL = 0
         const val VK_SHAPE_RECT = 1

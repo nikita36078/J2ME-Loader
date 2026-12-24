@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="author_prefix">Vendor: </string>
+    <string name="version_prefix">Version: </string>
+    <string name="empty_library_title">Your Mokia Nostalgia Library is Empty</string>
+    <string name="empty_library_subtitle">Tap the + button to import .JAR, .JAD, or .KJX MIDlet archives directly from your device storage.</string>
+    <string name="folder_root">Root</string>
+    <string name="action_install">Install</string>
+    <string name="action_search">Search apps</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_toggle_view">Toggle layout</string>
+    <string name="action_move">Move to folder</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_profiles">Profiles</string>
+    <string name="action_backup">Backup &amp; Restore</string>
+    <string name="action_about">About</string>
+    <string name="action_help">Help</string>
+    <string name="action_licenses">Open source licenses</string>
+    <string name="action_save">Save</string>
+    <string name="action_start">Start</string>
+    <string name="action_run">Run</string>
+    <string name="action_shortcut">Add shortcut</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_back">Back</string>
+    <string name="profiles_title">Profiles</string>
+    <string name="settings_title">Settings</string>
+    <string name="backup_title">Backup &amp; Restore</string>
+    <string name="runner_notice_title">Inspector &amp; Keypad Mode</string>
+    <string name="runner_notice_body">Full MIDlet bytecode conversion (dexlib) and native M3G/Sonivox libraries were not included in the imported repository. Real JAR metadata, assets, scaling, FPS overlay, screenshots, and interactive MIDP keypad mapping are active.</string>
+</resources>

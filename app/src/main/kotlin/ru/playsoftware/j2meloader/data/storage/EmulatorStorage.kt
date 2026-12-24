@@ -3,17 +3,21 @@ package ru.playsoftware.j2meloader.data.storage
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import ru.playsoftware.j2meloader.config.Config
 import ru.playsoftware.j2meloader.data.model.ProfileModel
+import ru.playsoftware.j2meloader.util.FileUtils
 import java.io.File
 
 /**
- * Manages internal app-private storage directories, config.json serialization, and profile templates.
+ * Manages the emulator work directory shared with the J2ME core (see [Config]),
+ * config.json serialization, and profile templates.
  */
 class EmulatorStorage(private val context: Context) {
 
     val gson: Gson = GsonBuilder().setPrettyPrinting().create()
 
-    val rootDir: File get() = File(context.filesDir, "mokia_nostalgia").also { it.mkdirs() }
+    /** Same work directory the emulator core reads: converted/, configs/, data/, templates/ */
+    val rootDir: File get() = File(Config.getEmulatorDir()).also { it.mkdirs() }
     val convertedDir: File get() = File(rootDir, "converted").also { it.mkdirs() }
     val configsDir: File get() = File(rootDir, "configs").also { it.mkdirs() }
     val dataDir: File get() = File(rootDir, "data").also { it.mkdirs() }
@@ -26,6 +30,27 @@ class EmulatorStorage(private val context: Context) {
         const val JAR_COPY = "res.jar"
         const val ICON_FILE = "icon.png"
         const val REPORT_FILE = "inspection.json"
+        private const val LEGACY_ROOT = "mokia_nostalgia"
+    }
+
+    /**
+     * Prepares the work directory for the core and moves data of builds that kept
+     * the library in the app-private "mokia_nostalgia" folder.
+     */
+    fun prepareWorkDir() {
+        val root = rootDir
+        FileUtils.initWorkDir(root)
+        val legacy = File(context.filesDir, LEGACY_ROOT)
+        if (!legacy.isDirectory) return
+        try {
+            legacy.listFiles()?.forEach { child ->
+                val target = File(root, child.name)
+                if (!target.exists()) child.copyRecursively(target)
+            }
+            legacy.deleteRecursively()
+        } catch (_: Exception) {
+            // Keep the legacy folder; the next start retries
+        }
     }
 
     fun getDefaultSystemProperties(): String {

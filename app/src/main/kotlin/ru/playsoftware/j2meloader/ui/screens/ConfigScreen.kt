@@ -111,22 +111,31 @@ fun ConfigScreen(
         else listOf(0 to "No scaling (1:1)", 1 to "Fit aspect ratio", 2 to "Stretch to fill")
     }
     val gravityOptions = remember(vi) {
-        if (vi) listOf(0 to "Trên", 1 to "Giữa", 2 to "Dưới")
-        else listOf(0 to "Top", 1 to "Center", 2 to "Bottom")
+        if (vi) listOf(
+            ProfileModel.GRAVITY_LEFT to "Trái",
+            ProfileModel.GRAVITY_TOP to "Trên",
+            ProfileModel.GRAVITY_CENTER to "Giữa",
+            ProfileModel.GRAVITY_RIGHT to "Phải",
+            ProfileModel.GRAVITY_BOTTOM to "Dưới"
+        ) else listOf(
+            ProfileModel.GRAVITY_LEFT to "Left",
+            ProfileModel.GRAVITY_TOP to "Top",
+            ProfileModel.GRAVITY_CENTER to "Center",
+            ProfileModel.GRAVITY_RIGHT to "Right",
+            ProfileModel.GRAVITY_BOTTOM to "Bottom"
+        )
     }
     val orientationOptions = remember(vi) {
         if (vi) listOf(
-            0 to "Mặc định",
-            1 to "Dọc",
-            2 to "Ngang",
-            3 to "Ép dọc",
-            4 to "Ép ngang"
+            ProfileModel.ORIENTATION_DEFAULT to "Mặc định",
+            ProfileModel.ORIENTATION_AUTO to "Tự động",
+            ProfileModel.ORIENTATION_PORTRAIT to "Dọc",
+            ProfileModel.ORIENTATION_LANDSCAPE to "Ngang"
         ) else listOf(
-            0 to "Default",
-            1 to "Portrait",
-            2 to "Landscape",
-            3 to "Force portrait",
-            4 to "Force landscape"
+            ProfileModel.ORIENTATION_DEFAULT to "Default",
+            ProfileModel.ORIENTATION_AUTO to "Auto",
+            ProfileModel.ORIENTATION_PORTRAIT to "Portrait",
+            ProfileModel.ORIENTATION_LANDSCAPE to "Landscape"
         )
     }
     val graphicsOptions = remember(vi) {

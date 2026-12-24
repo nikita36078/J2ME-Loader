@@ -20,8 +20,9 @@ sealed class InstallResult {
 }
 
 /**
- * Installs real J2ME .jar / .jad / .kjx files via SAF URIs, parses META-INF/MANIFEST.MF,
- * extracts the MIDlet icon, builds an inspection report, and stores the app in Room.
+ * Installs real J2ME .jar / .jad files via SAF URIs, parses META-INF/MANIFEST.MF,
+ * converts the JAR for the emulator core, extracts the MIDlet icon, builds an inspection
+ * report, and stores the app in Room.
  */
 class JarInstaller(
     private val context: Context,
@@ -111,6 +112,14 @@ class JarInstaller(
             // Copy JAR and manifest
             jarFile.copyTo(File(appDir, EmulatorStorage.JAR_COPY), overwrite = true)
             File(appDir, EmulatorStorage.MANIFEST_COPY).writeText(manifestText, Charsets.UTF_8)
+
+            // Convert bytecode for the emulator core (converted.dex + descriptor)
+            try {
+                MidletConverter.convert(appDir)
+            } catch (e: Exception) {
+                appDir.deleteRecursively()
+                return InstallResult.Error(displayName, e.message ?: "Failed to convert MIDlet.")
+            }
 
             // Inspect entries
             var total = 0

@@ -79,6 +79,8 @@ import ru.playsoftware.j2meloader.ui.screens.BackupScreen
 import ru.playsoftware.j2meloader.ui.screens.ConfigScreen
 import ru.playsoftware.j2meloader.ui.screens.ProfilesScreen
 import ru.playsoftware.j2meloader.ui.screens.RunnerScreen
+import ru.playsoftware.j2meloader.config.Config
+import androidx.compose.ui.platform.LocalContext
 import ru.playsoftware.j2meloader.ui.screens.SettingsScreen
 import ru.playsoftware.j2meloader.ui.theme.BodyFont
 import ru.playsoftware.j2meloader.ui.theme.J2MELoaderTheme
@@ -145,6 +147,14 @@ private fun J2meLoaderRoot(viewModel: MainViewModel) {
         }
     }
 
+    // Start the real emulator core (MicroActivity) for the selected MIDlet
+    val launchContext = LocalContext.current
+    LaunchedEffect(Unit) {
+        viewModel.launchRequests.collect { request ->
+            Config.startApp(launchContext, request.name, request.appPath, false)
+        }
+    }
+
     val installLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
@@ -200,7 +210,7 @@ private fun J2meLoaderRoot(viewModel: MainViewModel) {
                                 )
                             )
                         },
-                        onRunApp = { app -> navController.navigate(Routes.runner(app.id)) },
+                        onRunApp = { app -> viewModel.launchApp(app) },
                         onConfigureApp = { app -> navController.navigate(Routes.configApp(app.id)) },
                         onOpenProfiles = { navController.navigate(Routes.PROFILES) },
                         onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -235,10 +245,8 @@ private fun J2meLoaderRoot(viewModel: MainViewModel) {
                             onSaveProfileAs = { name, m -> viewModel.saveProfileConfig(name, m) },
                             onSave = { m -> viewModel.saveAppConfig(loaded.path, m) },
                             onSaveAndStart = { m ->
-                                viewModel.saveAppConfig(loaded.path, m)
-                                navController.navigate(Routes.runner(loaded.id)) {
-                                    popUpTo(Routes.configApp(loaded.id)) { inclusive = true }
-                                }
+                                viewModel.launchApp(loaded, m)
+                                navController.popBackStack()
                             },
                             onBack = { navController.popBackStack() }
                         )

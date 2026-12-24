@@ -2,6 +2,7 @@ package ru.playsoftware.j2meloader.ui.viewmodel
 
 import android.app.Application
 import android.net.Uri
+import androidx.preference.PreferenceManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,10 @@ import ru.playsoftware.j2meloader.data.model.JarInspectionReport
 import ru.playsoftware.j2meloader.data.model.MidletDescriptor
 import ru.playsoftware.j2meloader.data.model.ProfileModel
 import ru.playsoftware.j2meloader.data.storage.AppPreferences
+import ru.playsoftware.j2meloader.data.storage.EmulatorStorage
+import ru.playsoftware.j2meloader.data.storage.MidletConverter
+import ru.playsoftware.j2meloader.util.Constants
+import java.io.File
 import ru.playsoftware.j2meloader.data.storage.InstallResult
 import ru.playsoftware.j2meloader.data.storage.SortField
 
@@ -34,6 +39,9 @@ data class LibraryUiState(
     val selectedAppIds: Set<Int> = emptySet(),
     val isInstalling: Boolean = false
 )
+
+/** Request to start the emulator core (MicroActivity) for an installed MIDlet */
+data class LaunchRequest(val name: String, val appPath: String)
 
 data class BackupUiState(
     val isWorking: Boolean = false,
@@ -67,6 +75,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages = _messages.asSharedFlow()
+
+    private val _launchRequests = MutableSharedFlow<LaunchRequest>(extraBufferCapacity = 1)
+    val launchRequests = _launchRequests.asSharedFlow()
+    private val _isLaunching = MutableStateFlow(false)
 
     private val _installSummary = MutableStateFlow<List<InstallResult>?>(null)
     val installSummary: StateFlow<List<InstallResult>?> = _installSummary.asStateFlow()
@@ -240,6 +252,57 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             storage.saveAppConfig(appFolder, model)
             _messages.tryEmit("Configuration saved")
         }
+    }
+
+    /**
+     * Prepares an installed MIDlet for the emulator core and asks the UI to start it:
+     * saves [pendingConfig] if given, converts the JAR when the app was installed before
+     * the core was available, and mirrors the emulator settings the core reads.
+     */
+    fun launchApp(app: AppItemEntity, pendingConfig: ProfileModel? = null) {
+        if (_isLaunching.value) return
+        _isLaunching.value = true
+        viewModelScope.launch {
+            val appDir = storage.getAppDir(app.path)
+            val error = withContext(Dispatchers.IO) {
+                try {
+                    if (pendingConfig != null) {
+                        storage.saveAppConfig(app.path, pendingConfig)
+                    }
+                    if (!MidletConverter.isConverted(appDir)) {
+                        MidletConverter.convert(appDir)
+                    }
+                    val config = File(storage.getAppConfigDir(app.path), EmulatorStorage.CONFIG_FILE)
+                    if (!config.exists()) {
+                        storage.saveAppConfig(app.path, storage.createDefaultProfileModel())
+                    }
+                    syncEmulatorPreferences(preferences.value)
+                    null
+                } catch (e: Exception) {
+                    e.message ?: e.toString()
+                }
+            }
+            _isLaunching.value = false
+            if (error == null) {
+                _launchRequests.tryEmit(LaunchRequest(app.title, appDir.absolutePath))
+            } else {
+                _messages.tryEmit(error)
+            }
+        }
+    }
+
+    /** The core (MicroActivity) reads these switches from the default SharedPreferences */
+    private fun syncEmulatorPreferences(prefs: AppPreferences) {
+        PreferenceManager.getDefaultSharedPreferences(getApplication<Application>()).edit()
+            .putBoolean(Constants.PREF_KEEP_SCREEN, prefs.keepScreenOn)
+            .putBoolean(Constants.PREF_VIBRATION, prefs.vibration)
+            .putBoolean(Constants.PREF_STATUSBAR, prefs.showStatusBar)
+            .putBoolean(Constants.PREF_ADD_CUTOUT_AREA, prefs.addCutoutArea)
+            .putBoolean(Constants.PREF_KEYPHONE, prefs.keyphoneMode)
+            .putBoolean(Constants.PREF_TOOLBAR, prefs.showToolbarInRunner)
+            .putBoolean(Constants.PREF_SCREENSHOT_SWITCH, prefs.screenshotShortcut)
+            .putBoolean(Constants.PREF_BLACK_BACKGROUND, prefs.blackBackground)
+            .commit()
     }
 
     fun loadProfileConfig(profileName: String): ProfileModel = storage.loadProfileConfig(profileName)
