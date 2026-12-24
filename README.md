@@ -1,14 +1,14 @@
-# J2ME Loader (Kotlin & Jetpack Compose)
+# Mokia Nostalgia (Series 40 Edition)
 
-A modern Android rewrite of **J2ME-Loader** built with Kotlin, Jetpack Compose, Material 3, Room, and DataStore Preferences.
+A nostalgic **Mokia Series 40** handheld interface for inspecting, configuring, and organizing J2ME `.JAR` / `.JAD` MIDlets in Kotlin, Jetpack Compose, Room, and DataStore (`com.mokianostalgia.s40`, separate from the original J2ME Loader).
 
 ## Features
 
+- **Mokia S40 Shell & Physical Keypad**: Glossy Black / Cyan Blue candybar body, S40 status bar, wave wallpaper, haptic-feedback T9 & 8-way sliding D-Pad, optional CRT simulation, and bilingual Vietnamese / English UI.
 - **MIDlet Library**: Import `.JAR`, `.JAD`, and `.KJX` packages via Android's zero-permission Storage Access Framework (`OpenMultipleDocuments`) with real `META-INF/MANIFEST.MF` / JAD parsing, icon extraction, and archive asset inspection.
-- **Organization**: Grid/List layout toggle, folders (create, rename, delete, move apps), live search, sorting (name, vendor, install order, ascending/descending), and multi-select bulk actions.
-- **Per-App Configuration & Profiles**: Configure screen resolution with presets and aspect swap, scaling mode, gravity, orientation, background color, FPS limit, graphics mode, font sizes, charset encoding, `system.props`, virtual keypad layout/shape/opacity/colors, and device key-code mappings (Default, Siemens, Motorola, Nokia E62, Custom). Save and apply reusable profiles.
-- **Interactive Runner & Keypad Stage**: Displays the scaled virtual screen stage with a live FPS counter, parsed descriptor/JAR inspection summary, customizable on-screen MIDP keypad overlay with haptic feedback, and live translated MIDP key-event log.
-- **Settings & Backup/Restore**: Theme switcher (System, Light, Dark) with optional OLED pure-black mode, runner/control preferences, open-source licenses viewer, and full ZIP backup export/import of installed files, configs, profiles, and Room database records.
+- **Organization**: S40 3×3 Grid & List layout toggle, folders (create, rename, delete, move apps), live search, sorting, and multi-select bulk actions.
+- **Per-App Configuration & Profiles**: Fully controllable via physical D-Pad and numeric keys (`1–5` section jumps, `◀ ▶` tuning, `Call` to Save & Start) — resolution, scaling, gravity, orientation, background color, FPS limit, fonts, charset encoding, `system.props`, and device key-code mappings.
+- **ZIP Backup/Restore & GitHub Actions APK**: Export/import complete backups as ZIP archives, and build signed `debug` / `release` APKs via `.github/workflows/build-apk.yml`.
 
 ## Architecture & Build
 

@@ -177,7 +177,7 @@ fun SettingsScreen(
             SettingActionRow(
                 id = "about",
                 label = copy.about,
-                value = "Mokia S40 · v2.0",
+                value = "Mokia Nostalgia · v2.0",
                 hint = "›",
                 onCycle = {},
                 onActivate = onOpenAbout

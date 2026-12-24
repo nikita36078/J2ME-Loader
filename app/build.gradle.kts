@@ -9,7 +9,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.aistudio.j2meloader.kxqmzr"
+        applicationId = "com.mokianostalgia.s40"
         minSdk = 24
         targetSdk = 36
         versionCode = 103

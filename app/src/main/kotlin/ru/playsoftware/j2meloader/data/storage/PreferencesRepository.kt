@@ -11,7 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "j2me_settings")
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "mokia_nostalgia_settings")
 
 enum class SortField(val index: Int, val labelVi: String, val labelEn: String) {
     TITLE(0, "Tên ứng dụng", "Name"),

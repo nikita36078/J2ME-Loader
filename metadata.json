@@ -1,6 +1,6 @@
 {
-  "name": "J2ME Loader",
-  "description": "Manage, inspect, configure, and backup J2ME MIDlet JAR/JAD apps with profiles and a customizable virtual keypad.",
+  "name": "Mokia Nostalgia",
+  "description": "Mokia Series 40 handheld emulator shell with haptic keypad, CRT simulation, .JAR/.JAD inspector, per-game profiles, and ZIP backups.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

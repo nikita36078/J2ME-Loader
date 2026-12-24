@@ -333,7 +333,7 @@ private fun J2meLoaderRoot(viewModel: MainViewModel) {
                         showStatusBar = prefs.showStatusBar,
                         onExportClick = {
                             val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                            exportBackupLauncher.launch("J2ME-Loader-backup-$stamp.zip")
+                            exportBackupLauncher.launch("Mokia-Nostalgia-backup-$stamp.zip")
                         },
                         onImportClick = {
                             importBackupLauncher.launch(
@@ -384,13 +384,13 @@ private fun J2meLoaderRoot(viewModel: MainViewModel) {
                 S40InfoOverlay(
                     title = copy.about,
                     body = if (vi) {
-                        "J2ME Loader v2.0.0 — Mokia S40 Edition\n\n" +
+                        "Mokia Nostalgia v2.0.0 — Mokia S40 Edition\n\n" +
                             "Thiết kế mô phỏng trọn vẹn chiếc điện thoại Mokia S40 cổ điển với vỏ đen bóng / xanh cyan, " +
                             "bàn phím T9 & D-Pad phản hồi rung haptic, tùy chọn màn hình CRT cổ điển, " +
                             "cài đặt .JAR/.JAD qua SAF, hồ sơ cấu hình riêng cho từng game điều khiển hoàn toàn bằng phím cứng, " +
                             "và sao lưu / khôi phục dữ liệu ZIP.\n\nGiấy phép Apache 2.0"
                     } else {
-                        "J2ME Loader v2.0.0 — Mokia S40 Edition\n\n" +
+                        "Mokia Nostalgia v2.0.0 — Mokia S40 Edition\n\n" +
                             "Classic Mokia Series 40 handheld interface with glossy black / cyan shell, " +
                             "tactile haptic T9 & D-Pad keypad, optional CRT scanline simulation, " +
                             "SAF .JAR/.JAD importing, keypad-navigable per-game settings and profiles, " +

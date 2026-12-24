@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">J2ME Loader</string>
+    <string name="app_name">Mokia Nostalgia</string>
     <string name="author_prefix">Vendor: </string>
     <string name="version_prefix">Version: </string>
-    <string name="empty_library_title">Your J2ME Library is Empty</string>
+    <string name="empty_library_title">Your Mokia Nostalgia Library is Empty</string>
     <string name="empty_library_subtitle">Tap the + button to import .JAR, .JAD, or .KJX MIDlet archives directly from your device storage.</string>
     <string name="folder_root">Root</string>
     <string name="action_install">Install</string>

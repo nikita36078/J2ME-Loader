@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "J2ME Loader"
+rootProject.name = "Mokia Nostalgia"
 include(":app")

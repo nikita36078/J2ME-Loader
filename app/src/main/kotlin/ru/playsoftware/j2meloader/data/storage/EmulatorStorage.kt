@@ -13,7 +13,7 @@ class EmulatorStorage(private val context: Context) {
 
     val gson: Gson = GsonBuilder().setPrettyPrinting().create()
 
-    val rootDir: File get() = File(context.filesDir, "j2me").also { it.mkdirs() }
+    val rootDir: File get() = File(context.filesDir, "mokia_nostalgia").also { it.mkdirs() }
     val convertedDir: File get() = File(rootDir, "converted").also { it.mkdirs() }
     val configsDir: File get() = File(rootDir, "configs").also { it.mkdirs() }
     val dataDir: File get() = File(rootDir, "data").also { it.mkdirs() }

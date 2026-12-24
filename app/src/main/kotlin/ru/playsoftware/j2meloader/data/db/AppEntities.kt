@@ -117,7 +117,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun appFolderDao(): AppFolderDao
 
     companion object {
-        const val DB_NAME = "j2me_apps.db"
+        const val DB_NAME = "mokia_nostalgia_apps.db"
 
         @Volatile
         private var instance: AppDatabase? = null
