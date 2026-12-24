@@ -1,0 +1,88 @@
+name: Restore Original J2ME-Loader & Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      reset_master_to_original:
+        description: 'Reset master branch back to original fork commit (backs up Mokia S40 UI to branch mokia-s40-ui)'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  restore-and-build:
+    name: Backup Mokia UI, Restore Original Source & Build APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout full repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Backup current Mokia S40 UI to branch mokia-s40-ui
+        run: |
+          git branch -f mokia-s40-ui HEAD
+          git push -f origin mokia-s40-ui
+
+      - name: Locate original source commit (4c6da84 or upstream master)
+        id: resolve
+        run: |
+          if git cat-file -e 4c6da84^{commit} 2>/dev/null; then
+            echo "target=4c6da84" >> "$GITHUB_OUTPUT"
+          else
+            git remote add upstream https://github.com/nikita36078/J2ME-Loader.git || true
+            git fetch upstream --depth=1
+            echo "target=$(git rev-parse upstream/HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore original source and pull submodules (:dexlib)
+        run: |
+          TARGET="${{ steps.resolve.outputs.target }}"
+          if [ "${{ inputs.reset_master_to_original }}" = "true" ]; then
+            git reset --hard "$TARGET"
+            git push --force origin HEAD:"refs/heads/${{ github.ref_name }}"
+          else
+            git checkout -B original-j2me-loader "$TARGET"
+            git push -f origin original-j2me-loader
+          fi
+          git submodule sync --recursive
+          git submodule update --init --recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure debug keystore & executable gradlew
+        run: |
+          chmod +x gradlew || true
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+
+      - name: Build Debug APK from original J2ME-Loader source
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Original J2ME-Loader APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: J2ME-Loader-Original-Debug-APK
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
